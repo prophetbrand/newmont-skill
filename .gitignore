@@ -15,3 +15,5 @@ dist/
 screen-use-run/
 tools/copilot-studio/profile/
 tools/copilot-studio/pwsrv.log
+
+tools/mcp-intake/node_modules/

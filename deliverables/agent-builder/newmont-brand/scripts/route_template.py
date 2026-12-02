@@ -16,13 +16,14 @@ DETAILED_CUES = ("business review", "QBR", "quarterly business review", "monthly
                  "operating results", "results review", "dashboard",
                  "operations review", "ops review", "financials", "financial summary", "financial update",
                  "financial reporting", "financial review", "performance reporting", "quarterly report",
-                 "quarterly update", "quarterly review", "monthly report", "monthly update", "results update")
+                 "quarterly update", "quarterly review", "monthly report", "monthly update", "results update",
+                 "cost review", "cost report", "cost update", "costs", "unit costs")
 DETAILED_WEAK = ("outlook", "quarterly")  # count only alongside a strong Detailed View cue
 EXEC_CUES = ("strategy", "strategic", "proposal", "pitch", "business case", "project update", "project kickoff",
              "explainer", "training", "onboarding", "workshop", "narrative", "framework", "roadmap", "timeline",
              "recommendation", "lessons learned")
 EXEC_WEAK = ("plan", "overview", "approach", "options", "comparison", "explain", "town hall", "all-hands", "story",
-             "vision", "introduction")  # count only when no strong Detailed View cue matched
+             "vision", "introduction", "phase", "phases", "milestones", "programme", "program")  # count only when no strong Detailed View cue matched
 _DV, _ES = r"detailed[\s\-]+(?:view[\s\-]+)?", r"exec(?:utive)?[\s\-]+(?:summary[\s\-]+)?"
 _NOUN, _OR = r"(?:template|layout)s?\b", r"[\s\-]+(?:or|and|vs\.?|/)[\s\-]+"
 # the name must sit next to "template"/"layout"; "detailed view or executive summary template" names both

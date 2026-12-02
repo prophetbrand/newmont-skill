@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before I build</title>
+<style>
+  :root { color-scheme: light dark; --navy: #0C2B82; --gold: #FCAF17; --pale: #D9E8EC; --ink: #0C2B82; --bg: #ffffff; --line: #A3A7AA; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e8ecf4; --bg: #171717; --line: #555a60; --pale: #1f2a44; } }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 "Open Sans", "Segoe UI", system-ui, sans-serif; }
+  .wrap { padding: 16px 18px 14px; }
+  h1 { font-size: 16px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 14px; opacity: .85; }
+  .q { margin: 0 0 12px; }
+  .q label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .q .hint { font-weight: 400; opacity: .7; }
+  .q input, .q textarea, .q select { width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--line); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; }
+  .q textarea { min-height: 64px; resize: vertical; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 0; border: 1px solid var(--navy); cursor: pointer; }
+  button.primary { background: var(--navy); color: #fff; }
+  button.secondary { background: transparent; color: var(--ink); }
+  .note { font-size: 12px; opacity: .75; }
+  .done { padding: 14px 18px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="form"></div>
+<script>
+(function () {
+  // JSON-RPC 2.0 over postMessage to the host (MCP Apps, spec 2026-01-26). No network, no external resources.
+  var nextId = 1, pending = {}, state = { title: "Before I build", questions: [] };
+  function send(msg) { window.parent.postMessage(msg, "*"); }
+  function request(method, params) {
+    var id = nextId++;
+    return new Promise(function (resolve, reject) {
+      pending[id] = { resolve: resolve, reject: reject };
+      send({ jsonrpc: "2.0", id: id, method: method, params: params || {} });
+    });
+  }
+  function notify(method, params) { send({ jsonrpc: "2.0", method: method, params: params || {} }); }
+  window.addEventListener("message", function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== "2.0") return;
+    if (m.id !== undefined && pending[m.id] && m.method === undefined) {
+      var p = pending[m.id]; delete pending[m.id]; m.error ? p.reject(m.error) : p.resolve(m.result); return;
+    }
+    if (m.method === "ui/notifications/tool-input" && m.params && m.params.arguments) { render(m.params.arguments); }
+    if (m.method === "ui/notifications/tool-result" && m.params && m.params.structuredContent) { render(m.params.structuredContent); }
+    if (m.method === "ui/resource-teardown" && m.id !== undefined) { send({ jsonrpc: "2.0", id: m.id, result: {} }); }
+  });
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function render(args) {
+    if (args.title) state.title = args.title;
+    if (Array.isArray(args.questions) && args.questions.length) state.questions = args.questions;
+    var qs = state.questions, root = document.getElementById("form"), html = "";
+    html += "<h1>" + esc(state.title) + "</h1><p class=\"lead\">" + esc(args.lead || "I need these answers before I build. Each one shows the default I will use.") + "</p>";
+    qs.forEach(function (q, i) {
+      var id = "q" + i, hint = q.default ? " <span class=\"hint\">(default: " + esc(q.default) + ")</span>" : "";
+      html += "<div class=\"q\"><label for=\"" + id + "\">" + (i + 1) + ". " + esc(q.label) + hint + "</label>";
+      if (Array.isArray(q.options) && q.options.length) {
+        html += "<select id=\"" + id + "\">" + q.options.map(function (o) { return "<option" + (o === q.default ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + "</select>";
+      } else if (q.multiline) {
+        html += "<textarea id=\"" + id + "\" placeholder=\"" + esc(q.default || "") + "\"></textarea>";
+      } else {
+        html += "<input id=\"" + id + "\" placeholder=\"" + esc(q.default || "") + "\">";
+      }
+      html += "</div>";
+    });
+    html += "<div class=\"row\"><button class=\"primary\" id=\"go\">Build with these answers</button><button class=\"secondary\" id=\"defaults\">Just go with the defaults</button><span class=\"note\">Nothing is built until you choose.</span></div>";
+    root.innerHTML = html;
+    document.getElementById("go").onclick = function () { submit(false); };
+    document.getElementById("defaults").onclick = function () { submit(true); };
+    resize();
+  }
+  function submit(useDefaults) {
+    var lines = state.questions.map(function (q, i) {
+      var el = document.getElementById("q" + i), v = useDefaults ? "" : (el && el.value || "").trim();
+      return (i + 1) + ". " + q.label + ": " + (v || (q.default ? q.default + " (default)" : "no answer"));
+    });
+    var text = (useDefaults ? "Just go with the defaults. " : "My answers: ") + lines.join("; ");
+    request("ui/message", { role: "user", content: { type: "text", text: text } }).then(function () {
+      document.getElementById("form").innerHTML = "<div class=\"done\">Answers sent. Building now.</div>"; resize();
+    }, function (e) {
+      document.getElementById("form").insertAdjacentHTML("beforeend", "<p class=\"note\">Could not send the answers (" + esc(e && e.message) + "). Reply in the chat instead.</p>");
+    });
+  }
+  function resize() { notify("ui/notifications/size-changed", { width: document.body.scrollWidth, height: document.body.scrollHeight }); }
+  request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "newmont-intake", version: "0.1.0" }, appCapabilities: {}, capabilities: {}, clientInfo: { name: "newmont-intake", version: "0.1.0" } })
+    .then(function () { notify("ui/notifications/initialized", {}); render({}); }, function () { render({}); });
+})();
+</script>
+</body>
+</html>

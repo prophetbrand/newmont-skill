@@ -32,6 +32,12 @@ class RouteTest(unittest.TestCase):
         r = self.check("put this into slides for the QBR", DV)
         self.assertIn("QBR", r["reason"])
 
+    def test_cost_review_and_phase_table(self):
+        self.check("Newmont deck for the regional cost review, save as cost-review.pptx", DV)
+        self.check("the Q3 unit costs by site", DV)
+        self.check("Just one Newmont slide with this table. Phase | When | What happens | Owner", ES)
+        self.check("a programme update with the milestones", ES)
+
     def test_tailings_strategy(self):
         r = self.check("a deck explaining our tailings strategy", ES)
         self.assertIn("strategy", r["matched"][ES])

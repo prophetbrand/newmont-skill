@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "intake-static", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8799", "--bind", "127.0.0.1", "--directory", "tools/mcp-intake"], "port": 8799 }
+  ]
+}

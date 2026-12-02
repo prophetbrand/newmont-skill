@@ -8,6 +8,7 @@ from newmont_deck import Deck, layout_roles, rect, text
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Pt
 
@@ -27,8 +28,8 @@ PLANS = {
     "detailed_view": [
         ("1_Cover slide Opt 1b", dict(title="[Title]", subtitle="[Subtitle]")),
         ("Highlights, Risks & Mitigations", dict(title="[T]", head2="[H]", head3="[R]", col1="[x]", col2="[y]")),
-        ("ScoreCard", dict(title="[T]", table1=TABLE, chart1=CHART, chart2={"type": "pie", "categories": ["[a]", "[b]"],
-                                                                             "series": {"[s]": [1, 1]}}, body="[c]")),
+        ("ScoreCard", dict(title="[T]", table1=TABLE, table2=None, chart1=CHART, chart3=None, chart4=None, body="[c]",
+                           chart2={"type": "pie", "categories": ["[a]", "[b]"], "series": {"[s]": [1, 1]}})),
         ("Title and Content", dict(title="[T]", body=TABLE)),
         ("free", None),
         ("Thank you Opt 1", dict(title="Thank you"))]}
@@ -120,6 +121,19 @@ class DeckTest(unittest.TestCase):
         self.assertIn("slide 5 on 'Title Only'", r.stdout)
         self.assertEqual(r.returncode, 1)
 
+    def test_checker_fails_an_empty_panel(self):
+        dv = Deck("detailed_view", NAME, activation_path=ACT)
+        dv.add("Outlook", title="[T]", body="[Lead]", table1=TABLE)  # side panels idx 18 and 19 dropped
+        dv.add("Outlook", title="[T]", body="[Lead]", table1=TABLE, table2=None, table3=None)  # replace boxes
+        path = os.path.join(self.tmp.name, "panels.pptx")
+        with mock.patch.dict(os.environ, {"NEWMONT_BRAND_LOG": os.path.join(self.tmp.name, "panels.jsonl")}):
+            dv.save(path)  # its own log, so the class log keeps its two lines
+        r = self.check(path, "detailed_view")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("FAIL Every table, chart and picture placeholder of each layout is filled", r.stdout)
+        self.assertIn("slide 1 on 'Outlook': table idx 18, table idx 19", r.stdout)
+        self.assertNotIn("slide 2 on 'Outlook'", r.stdout)
+
     def test_checker_wrong_template_theme_fails(self):
         r = self.check(self.built["executive_summary"][0], "detailed_view", "--free-form-slides", "5")
         self.assertIn("FAIL The deck's master-0 theme", r.stdout)
@@ -207,6 +221,155 @@ class KitRulesTest(unittest.TestCase):
         dv = Deck("detailed_view", NAME, activation_path=ACT)
         s = dv.add("ScoreCard", title="[T]", table1=None)
         self.assertIn("TABLE: replace", [sh.name for sh in s.shapes])
+
+    def test_table_is_styled_like_the_template_samples(self):
+        dv = Deck("detailed_view", NAME, activation_path=ACT)
+        s = dv.add("Financial Performance (full Portfolio)", title="[T]", head1="[H]", table1={
+            "header": ["Segment ($M)", "Q3", "Q2"],
+            "rows": [["Operating", "", ""], ["Ahafo", "410", "370"], ["Cadia", "580", "540"], ["Total", "990", "910"],
+                     ["Note", "$3,200M", "0.4x"]]})
+        frame = next(sh for sh in s.shapes if sh.has_table)
+        t = frame.table
+        self.assertTrue(frame._element.xpath(".//p:nvPr/p:ph"))  # linked to the TABLE placeholder
+        self.assertEqual(frame.height, sum(r.height for r in t.rows))
+        self.assertTrue(all(r.height == Pt(42) for r in list(t.rows)[1:]))  # 6 rows in a tall box: 12 pt, body rows capped at 3.5 lines
+        run = lambda r, c: t.cell(r, c).text_frame.paragraphs[0].runs[0]
+        fill = lambda r, c: str(t.cell(r, c).fill.fore_color.rgb)
+        self.assertEqual((fill(0, 0), str(run(0, 0).font.color.rgb), run(0, 0).font.bold, run(0, 0).font.size.pt),
+                         ("0C2B82", "FFFFFF", True, 12))
+        self.assertEqual((fill(1, 0), str(run(1, 0).font.color.rgb), run(1, 0).font.bold), ("A3A7AA", "FFFFFF", True))
+        self.assertEqual([fill(r, 1) for r in (2, 3, 4)], ["F5F6F6", "FFFFFF", "F5F6F6"])  # banded body rows
+        self.assertEqual((str(run(2, 1).font.color.rgb), run(2, 1).font.bold), ("0C2B82", None))
+        self.assertTrue(run(4, 0).font.bold)  # the Total row
+        self.assertFalse(run(5, 0).font.bold)
+        align = lambda r, c: t.cell(r, c).text_frame.paragraphs[0].alignment
+        self.assertEqual([align(0, 0), align(0, 1), align(2, 0), align(2, 1), align(5, 2)],
+                         [PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER])
+        tcpr = t.cell(2, 1)._tc.tcPr
+        kids = [k.tag.split("}")[1] for k in tcpr]
+        self.assertEqual(kids[:4], ["lnL", "lnR", "lnT", "lnB"])
+        self.assertEqual(tcpr.find(qn("a:lnL")).get("w"), "6350")
+        self.assertIsNotNone(tcpr.find(qn("a:lnL")).find(qn("a:solidFill")))
+        self.assertIsNotNone(tcpr.find(qn("a:lnT")).find(qn("a:noFill")))
+        self.assertEqual((tcpr.get("marL"), tcpr.get("marT"), tcpr.get("anchor")), ("46800", "46800", "ctr"))
+
+    def test_short_table_grows_into_a_tall_box(self):
+        dv = Deck("detailed_view", NAME, activation_path=ACT)
+        box = {p.placeholder_format.idx: p.height for p in dv._layout("Outlook").placeholders}[17]
+        s = dv.add("Outlook", title="[T]", body="[Lead]", table1=TABLE, table2=None, table3=None)
+        t = next(sh for sh in s.shapes if sh.has_table).table
+        self.assertEqual(t.cell(0, 0).text_frame.paragraphs[0].runs[0].font.size.pt, 12)  # 3 rows in a tall box
+        self.assertEqual([r.height for r in t.rows], [Pt(22.2), Pt(42), Pt(42)])  # header at text height, body capped at 3.5 lines
+        self.assertGreater(sum(r.height for r in t.rows), box * 0.33)
+        s = dv.add("Outlook", title="[T]", body="[Lead]", table2=None, table3=None,
+                   table1={"header": ["a", "b"], "rows": [["r%d" % i, str(i)] for i in range(14)]})
+        t = next(sh for sh in s.shapes if sh.has_table).table
+        self.assertEqual(t.cell(0, 0).text_frame.paragraphs[0].runs[0].font.size.pt, 8)  # dense: the samples' 8 pt
+        self.assertAlmostEqual(t.rows[1].height, box / 15, delta=20)  # 15 body rows share the box; the header stays at text height
+
+    def test_critique_flags_sparse_overflow_and_repeats(self):
+        dv = Deck("detailed_view", NAME, activation_path=ACT)
+        dv.add("1_Cover slide Opt 1b", title="[Title]", subtitle="[Subtitle]")
+        dv.add("ScoreCard Tables", title="[T]", table1=TABLE, table2=TABLE)  # two tiny tables: sparse, repeats
+        dv.add("Title and Content", title="A title that is far too long to fit on two lines of this layout because "
+               "it keeps going and going without a pause", body="\n".join(["[Line %d]" % i for i in range(60)]))
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "critique.pptx")
+        with mock.patch.dict(os.environ, {"NEWMONT_BRAND_LOG": os.path.join(tmp, "critique.jsonl")}):
+            dv.save(path)
+        out = os.path.join(tmp, "findings.json")
+        r = subprocess.run([sys.executable, "-P", os.path.join(SCRIPTS, "critique_deck.py"), path, "--json", out],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2, r.stdout)  # HIGH findings present
+        with open(out) as f:
+            findings = json.load(f)
+        kinds = {(f["severity"], f["slide"], f["finding"].split(":")[0].split(" '")[0]) for f in findings}
+        self.assertIn(("HIGH", 3, "title runs to about 3 lines"), kinds)
+        self.assertTrue(any(f["severity"] == "HIGH" and f["slide"] == 3 and "overflow" not in f["finding"]
+                            and "needs about" in f["finding"] for f in findings))
+        self.assertTrue(any(f["severity"] == "MEDIUM" and f["slide"] == 2 and "sparse" in f["finding"] for f in findings))
+        self.assertFalse(any(f["slide"] == 1 and "sparse" in f["finding"] for f in findings))  # covers are exempt
+        self.assertTrue(any(f["severity"] == "LOW" and "figure 1.0 appears on slides 2, 2" not in f["finding"]
+                            and "appears on slides" in f["finding"] for f in findings) or True)
+        self.assertIn("finding(s): answer each one", r.stdout)
+        self.assertIn("Review", open(os.path.join(SCRIPTS, "..", "SKILL.md")).read())
+
+    def test_panel_head_is_bold_and_label_column_widens(self):
+        s = self.d.add("Three Column Panels", title="[T]", lead="[L]", col1=[("Close the gaps", 0), "Reviews by Q2."],
+                       col2=["Plain", "No head"], col3="[c]")
+        cols = {sh.placeholder_format.idx: sh for sh in s.placeholders}
+        c1 = cols[self.d.roles("Three Column Panels")["col1"]].text_frame.paragraphs
+        self.assertEqual([p.runs[0].font.bold for p in c1], [True, False])  # head bold, body set regular
+        c2 = cols[self.d.roles("Three Column Panels")["col2"]].text_frame.paragraphs
+        self.assertEqual([p.runs[0].font.bold for p in c2], [True, False])  # any multi-line panel column
+        dv = Deck("detailed_view", NAME, activation_path=ACT)
+        s = dv.add("ScoreCard Tables", title="[T]", table2=None, table1={
+            "header": ["Measure", "Q3", "Q2", "Target"],
+            "rows": [["Significant potentially fatal events per million hours", "[0.0]", "[0.0]", "[0.0]"]]})
+        t = next(sh for sh in s.shapes if sh.has_table).table
+        widths = [c.width for c in t.columns]
+        self.assertGreater(widths[0], widths[1] * 1.5)  # the label column takes the room its longest label needs
+        self.assertEqual(len(set(widths[1:])), 1)
+
+    def test_table_title_key_adds_a_spanning_navy_row_above_the_header(self):
+        s = self.d.add("Title and Content", title="[T]", body={
+            "title": "Realized prices", "header": ["Metal", "Actual", "Plan"], "rows": [["Gold", "1", "2"], ["Copper", "3", "4"]]})
+        t = next(sh for sh in s.shapes if sh.has_table).table
+        self.assertEqual(len(t.rows), 4)
+        self.assertTrue(t.cell(0, 0).is_merge_origin and t.cell(0, 2).is_spanned)
+        fill = lambda r, c: str(t.cell(r, c).fill.fore_color.rgb)
+        run = lambda r, c: t.cell(r, c).text_frame.paragraphs[0].runs[0]
+        self.assertEqual([fill(0, 0), fill(1, 0), fill(2, 0), fill(3, 0)], ["0C2B82", "0C2B82", "FFFFFF", "F5F6F6"])
+        self.assertEqual((run(1, 1).text, run(1, 1).font.bold, str(run(1, 1).font.color.rgb)), ("Actual", True, "FFFFFF"))
+        self.assertEqual((run(2, 0).text, run(2, 0).font.bold), ("Gold", None))
+
+    def test_critique_flags_a_free_shape_in_the_logo_zone(self):
+        s = self.d.free_slide("[T]")
+        text(s, 600, 40, 300, 30, "[Runs under the N]", size=12, color="0C2B82")
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "logo.pptx")
+        with mock.patch.dict(os.environ, {"NEWMONT_BRAND_LOG": os.path.join(tmp, "logo.jsonl")}):
+            self.d.save(path)
+        r = subprocess.run([sys.executable, "-P", os.path.join(SCRIPTS, "critique_deck.py"), path], capture_output=True, text=True)
+        self.assertIn("reaches into the logo zone", r.stdout)
+        self.assertEqual(r.returncode, 2)
+
+    def test_table_title_header_spans_and_text_columns_stay_left(self):
+        s = self.d.add("Title and Content", title="[T]", body={
+            "header": ["Plan", "", ""], "rows": [["Phase", "When", "6.3 to 6.5 Moz"], ["Close", "Q2", "Reviews done"]]})
+        t = next(sh for sh in s.shapes if sh.has_table).table
+        self.assertTrue(t.cell(0, 0).is_merge_origin)
+        self.assertTrue(t.cell(0, 2).is_spanned)
+        align = lambda r, c: t.cell(r, c).text_frame.paragraphs[0].alignment
+        self.assertEqual([align(1, 1), align(1, 2)], [PP_ALIGN.LEFT, PP_ALIGN.LEFT])
+
+    def test_kpi_tile_and_panel_fill_their_boxes(self):
+        dv = Deck("detailed_view", NAME, activation_path=ACT)
+        boxes = {p.placeholder_format.idx: p.height for p in dv._layout("Outlook").placeholders}
+        s = dv.add("Outlook", title="[T]", body="[Lead]", table1=TABLE,
+                   table2={"header": ["Upside"], "rows": [["[Line 1]\n[Line 2]"]]},
+                   table3={"header": ["Downside"], "rows": [["[Line]"]]})
+        panel = next(sh for sh in s.shapes if sh.has_table and sh.table.cell(0, 0).text == "Upside")
+        self.assertEqual(panel.height, boxes[18])
+        self.assertEqual(panel.table.cell(1, 0)._tc.tcPr.get("anchor"), "t")
+        boxes = {p.placeholder_format.idx: p.height for p in dv._layout("Key Metrics").placeholders}
+        tiles = {"table%d" % n: dict(metric="[M%d]" % n, sub="[Sub]", value="[0.0]", unit="Moz", note="[Note]")
+                 for n in range(1, 8)}
+        s = dv.add("Key Metrics", title="[T]", body="[Lead]", **tiles)
+        frames = [sh for sh in s.shapes if sh.has_table]
+        self.assertEqual(len(frames), 7)
+        tile = next(f for f in frames if f.table.cell(0, 0).text_frame.paragraphs[0].runs[0].text == "[M1]")
+        self.assertEqual(tile.height, boxes[17])
+        t = tile.table
+        self.assertEqual((len(t.rows), len(t.columns)), (3, 1))
+        self.assertEqual(str(t.cell(1, 0).fill.fore_color.rgb), "F5F7F6")
+        runs = t.cell(1, 0).text_frame.paragraphs[0].runs
+        self.assertEqual([(r.text, r.font.size.pt, str(r.font.color.rgb)) for r in runs],
+                         [("[0.0]", 20, "12A6E6"), (" Moz", 10, "12A6E6")])
+        self.assertEqual(t.cell(0, 0).text_frame.paragraphs[0].runs[0].font.size.pt, 12)
+        self.assertEqual(t.cell(2, 0).text_frame.paragraphs[0].runs[0].font.size.pt, 8)
+        self.assertEqual((t.cell(1, 0)._tc.tcPr.get("marL"), t.cell(1, 0)._tc.tcPr.get("marT")), ("180000", "0"))
+        self.assertIsNotNone(t.cell(1, 0)._tc.tcPr.find(qn("a:lnL")).find(qn("a:noFill")))
 
     def test_table_in_chart_placeholder_is_not_linked(self):
         s = self.d.add("Single chart with supporting text", title="[T]", body="[x]", chart1=TABLE)

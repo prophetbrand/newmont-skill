@@ -21,7 +21,7 @@ Cover photos are baked into the layouts (free shapes); choose by photo.
 |---|---|---|---|---|
 | `Section divider - Dark` | Section break, blue/cyan/gold block graphic | 13: divider text (48pt) | 1-2 lines, ~30 chars | 12 |
 | `Sub-section divider` | Lighter break, navy full-bleed title | 0: title (48pt) | 1-2 lines, ~35 chars | 13, 17, 31, 41, 48, 50, 52, 54, 66 |
-| `Agenda` | Purpose left, numbered agenda right | 0: title; 1: "PURPOSE" label (12pt bold); 13: purpose (32pt); 14: items (18pt) | Purpose ~100 chars; 4 items of ~110 chars | 15 |
+| `Agenda` | Purpose-and-contents slide (slide 2 of every deck): purpose left, numbered agenda right; fill `head1`=`PURPOSE`, `col1`=purpose, `col2`=items | 0: title; 1: "PURPOSE" label (12pt bold); 13: purpose (32pt); 14: items (18pt) | Purpose ~100 chars; 4 items of ~110 chars | 15 |
 | `Agenda Image` | Purpose + short agenda left, full-height photo right half | 0: title; 1: label; 13: purpose + items (28pt first para); 15: picture | Purpose ~100 chars + 3 short items | 14 |
 | `Statement` | One statement in large type on dark blue | 17: statement (24pt) | ~300 chars, 2 paras | 32 |
 | `Story / Summary` | Input / story on top, output / conclusion in a dark band below | 17: story (24pt); 19: conclusion (24pt) | Story ~130 chars; conclusion ~40-80 chars | 34 |

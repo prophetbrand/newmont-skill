@@ -9,7 +9,7 @@ reported, not failed); no empty placeholders; explicit fonts from brand-values.j
 explicit RGB colours on slide-level shapes, text and charts in the brand-values.json palette or its template-neutral
 greys (colours inside the layouts are the template's and are not checked); flat shapes; footer = deck name;
 slide-number field wherever the layout has a SLIDE_NUMBER placeholder; no "Click to add" or "Lorem ipsum" text;
-required text (case-sensitive; whitespace, dashes and quotes normalised); slide count.
+every TABLE/CHART/PICTURE placeholder of the layout filled or replaced by a box (no bare panel art or icon square); required text (case-sensitive; whitespace, dashes and quotes normalised); slide count.
 Prints PASS/FAIL per rule and exits 1 when any rule FAILs; fix every FAIL before delivering. Needs python-pptx."""
 import argparse, json, os, re, sys, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -156,6 +156,20 @@ def main():
     bad = ["slide %d '%s' (%s)" % (i, ph.name, ph_kind(ph)) for i, s in enumerate(pslides, 1) for ph in s.placeholders
            if ph._element.tag.endswith("}sp") and not ph.text_frame.text.strip()]
     add("No empty placeholders (no 'Click to add' prompts)", not bad, ev(bad) or "none left")
+
+    bad = []
+    for i, s in enumerate(pslides, 1):  # a dropped TABLE/CHART placeholder leaves the layout's panel art bare
+        want = {p.placeholder_format.idx: ph_kind(p) for p in s.slide_layout.placeholders
+                if ph_kind(p) in ("TABLE", "CHART", "PICTURE")}
+        have = {int(x) for x in s._element.xpath(".//p:nvGraphicFramePr/p:nvPr/p:ph/@idx")} | \
+               {int(x) for x in s._element.xpath(".//p:pic/p:nvPicPr/p:nvPr/p:ph/@idx")}
+        boxes = sum(1 for sh in s.shapes if sh.name in REPLACE_BOXES)
+        missing = sorted(set(want) - have)[boxes:]  # a replace box stands in for one panel
+        if missing:
+            bad.append("slide %d on '%s': %s" % (i, s.slide_layout.name, ", ".join(
+                "%s idx %d" % (want[m].lower(), m) for m in missing)))
+    add("Every table, chart and picture placeholder of each layout is filled (or passed as None for a replace box)",
+        not bad, ("empty panels, fill them or pick a layout with fewer: " + ev(bad)) if bad else "all panels filled")
 
     bad = ["slide %d: %r" % (i, t[:60]) for i, s in enumerate(pslides, 1)
            for t in s._element.xpath(".//a:t/text()") if PLACEHOLDER_TEXT.search(t)]

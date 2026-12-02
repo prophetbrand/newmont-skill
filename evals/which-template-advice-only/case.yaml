@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: which-template-advice-only
+expected_outcome: |
+  A question, not a build: which template for a monthly cost review deck and what slides. The
+  agent answers in the reply without building a file: Detailed View (cost summaries, performance
+  reporting) with the reason, the three sources named with versions, and a slide-by-slide outline
+  using exact layout names (for example cover, Purpose, Cost Summary, Performance Against Plan,
+  Highlights Risks & Mitigations, Outlook, Thank you Opt 1), each with what goes on it. It offers
+  to build when the figures are ready and does not ask intake questions since nothing is being
+  built.

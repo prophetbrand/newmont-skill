@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: board-financials-tables
+expected_outcome: |
+  A complete financial board brief with seven headline metrics, a segment table, free cash flow
+  against plan, balance sheet and returns, and outlook. Detailed View without a question. Key
+  Metrics carries all seven tiles as tile dicts (metric, value with unit, note with Q2 and
+  target), the segment table is on Financial Performance (full Portfolio) with a bold Total row,
+  the plan slide fills both charts and both tables, the balance sheet goes on ScoreCard Tables
+  (the dividend layout needs charts), Outlook has its main table and both side panels. Every table
+  is styled as the template samples (navy header, banded rows, figures centred) and grows into its
+  box; no layout panel is left empty. The agent runs the critic and answers every finding in the
+  reply; the checker passes.

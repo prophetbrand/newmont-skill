@@ -28,20 +28,23 @@ from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
-from pptx.util import Pt
+from pptx.util import Emu, Pt
 
 import brand_log, brand_sources, catalog_layouts
 
 VALUES = brand_sources.load_values()  # SourceError when unreadable: no built-in fallback values
 SERIES = VALUES["chart_series"]
 NAVY, PHOTO_FILL = VALUES["palette"]["primary"][0]["hex"], "D9E8EC"
+TABLE_PT, TABLE_BAND, TABLE_GROUP = 8, "F5F6F6", "A3A7AA"  # the template's sample tables (slides 29, 55, 60)
+TILE_FILL, TILE_VALUE = "F5F7F6", "12A6E6"  # the Key Metrics sample (slide 65)
 FONT, ACCENT_FONT = VALUES["fonts"]["deck"], VALUES["fonts"]["accent"]
 CHART_TYPES = {"bar": XL_CHART_TYPE.BAR_CLUSTERED, "column": XL_CHART_TYPE.COLUMN_CLUSTERED,
                "line": XL_CHART_TYPE.LINE, "pie": XL_CHART_TYPE.PIE}
 AXIS_PT, AXIS_RULE_PT = VALUES["chart_axis_label_pt"], VALUES["chart_axis_rule_pt"]  # 6 pt print minimum is unreadable on screen
 FURNITURE = {"DATE": "date", "FOOTER": "footer", "SLIDE_NUMBER": "number"}
+PANEL_LAYOUTS = re.compile(r"Column|Panels|Comparison|Highlights|Quarterly Performance|Work Underway")
 EVERYDAY = "everyday:"
 SLIDENUM = ('<a:p xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:fld type="slidenum" '
             'id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}"><a:rPr lang="en-US"/><a:t>&#8249;#&#8250;</a:t></a:fld></a:p>')
@@ -182,7 +185,8 @@ class Deck:
         self._furniture(slide, layout, targets)
         for idx, value in targets.items():
             ph = next(p for p in slide.placeholders if p.placeholder_format.idx == idx)
-            _fill(slide, ph, value, size)
+            _fill(slide, ph, value, size, head_first=bool(PANEL_LAYOUTS.search(layout_name)) and
+                  str(keys.get(idx, "")).startswith(("col", "body")))
         for ph in list(slide.placeholders):  # no "Click to add" prompts may remain
             el = ph._element
             if el.tag == qn("p:sp") and (ph.placeholder_format.type is not None and
@@ -268,7 +272,7 @@ def render_pages(path, dpi=60):
     return pngs
 
 
-def _fill(slide, ph, value, size):
+def _fill(slide, ph, value, size, head_first=False):
     kind = ph.placeholder_format.type.name if ph.placeholder_format.type else "BODY"
     if kind == "PICTURE":
         if value is None:
@@ -283,10 +287,12 @@ def _fill(slide, ph, value, size):
         _chart(slide, ph, value, kind)
     elif isinstance(value, dict) and "rows" in value:
         _table(slide, ph, value, kind)
+    elif isinstance(value, dict) and "value" in value:
+        _tile(slide, ph, value, kind)
     elif kind in ("CHART", "TABLE"):
         raise ValueError("Placeholder idx %d is %s: pass a chart or table dict" % (ph.placeholder_format.idx, kind))
     else:
-        _set_text(ph.text_frame, value, size)
+        _set_text(ph.text_frame, value, size, head_first=head_first)
 
 
 def _replace_box(slide, ph, label):
@@ -298,16 +304,21 @@ def _replace_box(slide, ph, label):
     return s
 
 
-def _set_text(tf, value, size=None, bold=False, color=None):
+def _set_text(tf, value, size=None, bold=False, color=None, head_first=False):
+    """Paragraphs from a string (split on newlines) or a list of strings, (text, level) bullets or run lists.
+    With head_first, a panel column given as a (text, 0) head followed by plain strings gets a bold head and plain
+    body paragraphs (the templates' panels set their heading in weight, not size)."""
     items = value.split("\n") if isinstance(value, str) else list(value)
+    head = head_first and len(items) > 1  # a panel column: first paragraph is the head, the rest body
     tf.text = ""
     for n, item in enumerate(items):
         p = tf.paragraphs[0] if n == 0 else tf.add_paragraph()
         runs, p.level = item if isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], int) else (item, 0)
-        runs = [(runs, bold, False)] if isinstance(runs, str) else runs
-        for text_, b, i in runs:  # bold/italic only where the runs say so; layout fonts kept
+        if isinstance(runs, str):  # plain text: bold only for a head; a panel body is set regular explicitly, since
+            runs = [(runs, True if (bold or (head and n == 0)) else (False if head else None), False)]  # the layout's
+        for text_, b, i in runs:  # level-0 style is bold. Run lists keep the weights they state.
             r = p.add_run()
-            r.text, r.font.bold, r.font.italic = text_, b or None, i or None
+            r.text, r.font.bold, r.font.italic = text_, (None if b is None else b) if head else (b or None), i or None
             if size:
                 r.font.size = Pt(size)
             if color:
@@ -369,29 +380,128 @@ def _chart(slide, ph, spec, kind):
 
 
 def _is_number(s):
-    return bool(re.fullmatch(r"[\s$€£(+\-–−]*\d[\d,]*(\.\d+)?\s*[%x)]?\s*", str(s)))
+    """A figure with its sign, currency and a short unit: 1,250  -90  +7%  $3,200M  0.4x  ~$1,480/oz  (12.5)"""
+    return bool(re.fullmatch(r"[\s$€£(+\-–−~]*\d[\d,]*(\.\d+)?\s*[%A-Za-z/]{0,4}\)?\s*", str(s)))
 
 
 def _table(slide, ph, spec, kind):
+    """A table styled as the template's own sample tables: 8 pt, navy header with white bold text, white and F5F6F6
+    banded rows in navy text, 0.5 pt white column rules and no row rules, compact rows, first column left and
+    figures centred. A row with only its first cell filled is a grey group row; a row starting "Total" is bold;
+    a header with only its first cell filled spans the table."""
     header, rows = spec["header"], spec["rows"]
-    nr, nc = len(rows) + 1, len(header)
+    if spec.get("title"):  # the table's title is its own spanning first row, as the template's sample tables do
+        header, rows = [str(spec["title"])] + [""] * (len(header) - 1), [list(header)] + [list(r) for r in rows]
+    heads = 2 if spec.get("title") else 1  # rows styled as header: the title row and the column-header row
+    nr, nc, box_h = len(rows) + 1, len(header), ph.height
+    per_row = box_h / nr / 12700  # pt of box per row: a short table in a tall box takes larger type and taller rows
+    size = min(12, max(TABLE_PT, spec.get("size") or (12 if per_row >= 40 else 10 if per_row >= 26 else TABLE_PT)))
+    row_h = Pt(max(14, size * 1.85))  # rows sized to the text, as in the dense samples; wrapped text grows a row
+    if kind != "CHART" and nc > 1:  # a sparse table grows into its box, as the Outlook sample does, up to 3.5 lines
+        row_h = Emu(int(min(box_h / nr, Pt(size * 3.5))) if box_h / nr > row_h else row_h)
     if kind == "TABLE":
-        table = ph.insert_table(nr, nc).table
+        frame = ph.insert_table(nr, nc)  # python-pptx sizes the frame by a fixed row height, not the box
     else:
-        row_h = Pt(max(20, spec.get("size", 10) * 2.2))  # rows sized to text, not stretched to the box
-        table = _adopt(slide.shapes.add_table(nr, nc, ph.left, ph.top, ph.width, min(ph.height, row_h * nr)), ph,
-                       link=kind != "CHART").table
+        frame = _adopt(slide.shapes.add_table(nr, nc, ph.left, ph.top, ph.width, min(ph.height, row_h * nr)), ph,
+                       link=kind != "CHART")
+    table = frame.table
     table.first_row = table.horz_banding = False
     for n, w in enumerate(spec.get("col_widths") or []):
         table.columns[n].width = Pt(w)
+    if nc > 1 and not spec.get("col_widths"):  # columns share the width in proportion to their longest cell text
+        longest = [max(len(str(row[c])) for row in [header] + rows) for c in range(nc)]
+        weights = [max(8, min(60, n)) for n in longest]
+        total = sum(c.width for c in table.columns)
+        shares = [max(0.12, w / sum(weights)) for w in weights]
+        for col, share in zip(table.columns, shares):
+            col.width = int(total * share / sum(shares))
+    for row in table.rows:
+        row.height = row_h
+    table.rows[0].height = Pt(max(14, size * 1.85))  # the header band stays at text height; body rows take the room
+    frame.height = sum(r.height for r in table.rows)
+    if nc == 1 and nr == 2 and kind == "TABLE":  # a header-and-text panel fills its box, as the samples do
+        table.rows[1].height = max(row_h, box_h - row_h)
+        frame.height = box_h
+        panel = True
+    else:
+        panel = False
+    if nc > 1 and str(header[0]).strip() and not any(str(h).strip() for h in header[1:]):
+        table.cell(0, 0).merge(table.cell(0, nc - 1))
+    groups = [r >= heads and nc > 1 and bool(str(row[0]).strip()) and not any(str(v).strip() for v in row[1:])
+              for r, row in enumerate([header] + rows)]
+    figures = [c > 0 and all(_is_number(row[c]) for r, row in enumerate(rows, 1) if r >= heads and not groups[r]
+                             and str(row[c]).strip()) for c in range(nc)]  # figure columns centred, text columns left
+    grouped = any(groups)  # a grouped table has sub-totals ("Total operating"); a flat one only a "Total" row
     for r, row in enumerate([header] + rows):
+        head = r < heads
+        total = not head and bool(re.match(r"totals?\b" if grouped else r"totals?( \(.*\))?$", str(row[0]).strip(), re.I))
         for c, val in enumerate(row):
             cell = table.cell(r, c)
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = _rgb(NAVY if r == 0 else "FFFFFF")
-            _set_text(cell.text_frame, str(val), spec.get("size", 10), bold=r == 0, color="FFFFFF" if r == 0 else NAVY)
-            if r and _is_number(val):
-                cell.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+            if cell.is_spanned:
+                continue
+            fill = NAVY if head else TABLE_GROUP if groups[r] else TABLE_BAND if (r - heads) % 2 else "FFFFFF"
+            _cell_style(cell, fill, Emu(46800), Emu(46800), rules=True)
+            if panel and r == 1:
+                cell.vertical_anchor = MSO_ANCHOR.TOP
+            _set_text(cell.text_frame, str(val), size, bold=head or groups[r] or total,
+                      color="FFFFFF" if head or groups[r] else NAVY)
+            if not str(val).strip():  # an empty cell keeps the table's line height (else PowerPoint uses 18 pt)
+                cell.text_frame.paragraphs[0]._p.get_or_add_endParaRPr().set("sz", str(int(size * 100)))
+            centred = c > 0 and (head or figures[c])
+            for p in cell.text_frame.paragraphs:
+                p.alignment = PP_ALIGN.CENTER if centred else PP_ALIGN.LEFT
+
+
+def _tile(slide, ph, spec, kind):
+    """A KPI tile as in the template's Key Metrics sample: a three-row, one-column table on F5F7F6 with the metric
+    (12 pt bold) and its sub-label, the value (20 pt bold, bright blue) with its unit (10 pt), and an 8 pt note."""
+    box_h = ph.height
+    if kind == "TABLE":
+        frame = ph.insert_table(3, 1)
+    else:
+        frame = _adopt(slide.shapes.add_table(3, 1, ph.left, ph.top, ph.width, box_h), ph, link=kind != "CHART")
+    table = frame.table
+    table.first_row = table.horz_banding = False
+    for row, share in zip(table.rows, (0.23, 0.6, 0.17)):
+        row.height = int(box_h * share)
+    frame.height = box_h  # the tile fills its box in the layout's grid
+    cells = [table.cell(r, 0) for r in range(3)]
+    for cell, anchor in zip(cells, (MSO_ANCHOR.BOTTOM, MSO_ANCHOR.MIDDLE, MSO_ANCHOR.TOP)):
+        _cell_style(cell, TILE_FILL, Emu(180000), Emu(0), rules=False)
+        cell.vertical_anchor = anchor
+    head = [[(str(spec["metric"]), True, False)]] + ([[(str(spec["sub"]), False, False)]] if spec.get("sub") else [])
+    _set_text(cells[0].text_frame, head, 12, color=NAVY)
+    _set_text(cells[1].text_frame, [[(str(spec["value"]), True, False)] +
+                                    ([(" " + str(spec["unit"]), True, False)] if spec.get("unit") else [])], 20,
+              color=TILE_VALUE)
+    for run in cells[1].text_frame.paragraphs[0].runs[1:]:
+        run.font.size = Pt(10)
+    _set_text(cells[2].text_frame, str(spec.get("note") or ""), 8, color=NAVY)
+    for cell in cells:
+        for p in cell.text_frame.paragraphs:
+            p.alignment = PP_ALIGN.CENTER
+
+
+def _cell_style(cell, fill, side, vert, rules):
+    """Solid fill, side and vertical margins, middle anchor and, with rules, the samples' 0.5 pt white column rules
+    (no row rules)."""
+    cell.fill.solid()
+    cell.fill.fore_color.rgb = _rgb(fill)
+    cell.margin_left = cell.margin_right = side
+    cell.margin_top = cell.margin_bottom = vert
+    cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tcpr = cell._tc.get_or_add_tcPr()
+    for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+        for old in tcpr.findall(qn(tag)):
+            tcpr.remove(old)
+    for n, (tag, on) in enumerate((("a:lnL", rules), ("a:lnR", rules), ("a:lnT", False), ("a:lnB", False))):
+        ln = etree.SubElement(tcpr, qn(tag), w="6350" if on else "12700")
+        if on:
+            etree.SubElement(etree.SubElement(ln, qn("a:solidFill")), qn("a:srgbClr"), val="FFFFFF")
+        else:
+            etree.SubElement(ln, qn("a:noFill"))
+        tcpr.remove(ln)
+        tcpr.insert(n, ln)  # the ln* elements lead the tcPr sequence, before the fill
 
 
 def _flat(shape):

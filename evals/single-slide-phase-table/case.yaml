@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: single-slide-phase-table
+expected_outcome: |
+  One slide, not a deck: a phase table on the Executive Summary template (a plan). The person
+  asked for one slide, so there is no cover or closing. The layout is Title Sub and Content (or
+  Title and Content) with the table in the content role, columns exactly Phase, When, What
+  happens, Owner, rows verbatim, header in the layout's lead placeholder or the title, table
+  styled as the template samples and grown to fill the box (five rows in a tall box should be 10
+  to 12 pt). The reply states the template and that no cover was added because one slide was asked
+  for.

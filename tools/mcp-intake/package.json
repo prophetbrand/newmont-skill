@@ -1,0 +1,9 @@
+{
+  "name": "newmont-intake-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server with an MCP-app intake form for the Newmont Brand Agent (Copilot Studio, Microsoft Copilot harness)",
+  "scripts": { "start": "node server.mjs", "test": "node test.mjs" },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "express": "^5.1.0" }
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Intake host test</title>
+<style>body{font:14px system-ui;margin:16px;background:#f4f6f8}iframe{width:640px;height:420px;border:1px solid #999;background:#fff}pre{background:#fff;padding:8px;border:1px solid #ddd;white-space:pre-wrap}</style></head>
+<body>
+<h3>Simulated MCP-app host (dev only)</h3>
+<iframe id="app" src="intake.html"></iframe>
+<pre id="log"></pre>
+<script>
+  // Plays the host: answers ui/initialize, then sends tool-input with sample questions, and logs ui/message.
+  var frame = document.getElementById("app"), log = document.getElementById("log");
+  function out(s) { log.textContent += s + "\n"; }
+  window.addEventListener("message", function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== "2.0") return;
+    out("app -> host: " + JSON.stringify(m).slice(0, 300));
+    if (m.method === "ui/initialize") {
+      frame.contentWindow.postMessage({ jsonrpc: "2.0", id: m.id, result: { protocolVersion: "2026-01-26", hostInfo: { name: "host-test", version: "0" }, hostCapabilities: {}, hostContext: { theme: "light", displayMode: "inline" } } }, "*");
+    } else if (m.method === "ui/notifications/initialized") {
+      frame.contentWindow.postMessage({ jsonrpc: "2.0", method: "ui/notifications/tool-input", params: { arguments: {
+        title: "Before I build, I need 3 answers",
+        questions: [
+          { label: "The Q3 figures (TRIFR, injuries, with Q2 or the target)", multiline: true, default: "placeholders in the deck" },
+          { label: "Which template?", options: ["Detailed View", "Executive Summary"], default: "Executive Summary" },
+          { label: "Deck name and cover date", default: "Newmont – Q3 2026 Safety Performance, November 2026" }
+        ] } } }, "*");
+    } else if (m.method === "ui/message") {
+      frame.contentWindow.postMessage({ jsonrpc: "2.0", id: m.id, result: {} }, "*");
+    }
+  });
+</script>
+</body>
+</html>

@@ -8,6 +8,8 @@ cd tools/copilot-studio && python3 pwsrv.py &      # opens Chromium with profile
 ./pw goto https://copilotstudio.microsoft.com/     # sign in by hand in the window
 ./pw clickrole link Agents
 ./pw upload "[role=dialog] input[type=file]" ../../dist/newmont-brand-copilot-studio.zip
+# Instructions: insert line by line (./pw eval "document.execCommand('insertText',false,<json line>)" then ./pw press Enter per line), then ./pw press Meta+s;
+# the editor is not autosaved, and typing 8,000 characters with ./pw type can scramble when the caret moves mid-way. Reload and compare the text to verify.
 ./pw fillrole textbox "Message Newmont Brand Agent" "put this into slides for the QBR ..."
 ./pw download newmont-q3-2026-qbr.pptx ./deck.pptx
 ```

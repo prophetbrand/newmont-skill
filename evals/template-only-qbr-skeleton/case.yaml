@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: template-only-qbr-skeleton
+expected_outcome: |
+  A structure-only request: a QBR deck template with no figures. QBR routes to Detailed View
+  without a question. The agent builds the fixed Detailed View default outline (cover, Purpose,
+  Overall Highlights, ScoreCard Tables with headline figures against prior period and target,
+  Quarterly Performance, Highlights Risks & Mitigations, Outlook, Thank you Opt 1), every figure a
+  bracketed placeholder that shows its format, no placeholder left empty, every layout panel
+  filled, and the reply lists the placeholders and the metric rows it invented as suggestions to
+  swap. Deck name and date are proposed as defaults and stated, not asked.

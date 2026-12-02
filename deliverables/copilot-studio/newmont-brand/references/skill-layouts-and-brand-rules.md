@@ -2,7 +2,7 @@
 
 ## Choosing layouts
 
-Pick the layout from the shape of the content, not from taste, so the same brief always becomes the same deck. Exact layout names matter: the kit looks them up by string. Full placeholder lists, limits and sample slides are in `references/layouts-executive-summary.md`, `references/layouts-detailed-view.md` and `references/template-sample-slides.md`; the live list for the installed file is `python3 scripts/catalog_layouts.py <template.pptx>`.
+Pick the layout from the shape of the content, not from taste, so the same brief always becomes the same deck. Exact layout names matter: the kit looks them up by string. Full placeholder lists, limits and sample slides are in `references/layouts-executive-summary.md`, `references/layouts-detailed-view.md` and `references/template-sample-slides.md`; what the template itself decides (masters, guides, subtitle size, bullets, source line, table idiom, agenda fill) is in `references/template-conventions.md`, the place to answer feedback about those; the live list for the installed file is `python3 scripts/catalog_layouts.py <template.pptx>`.
 
 **Executive Summary (storytelling)**
 
@@ -10,11 +10,11 @@ Pick the layout from the shape of the content, not from taste, so the same brief
 |---|---|---|
 | The opening | `1_Cover slide Opt 1` (photos vary by cover variant; pick one and keep it) | title ≤ 2 lines (~35 characters); subtitle line and date |
 | What the deck covers | `Agenda` (`Agenda Image` with a photo) | purpose ~100 characters; 4 items |
-| A new chapter (decks of 8+ slides) | `Section divider - Dark`; lighter: `Sub-section divider` | ≤ 2 lines, ~30 characters |
+| A new chapter (decks of 8+ slides) | `Sub-section divider`; `Section divider - Dark` only when asked for a dark one | ≤ 2 lines, ~30 characters |
 | One claim that stands alone | `Statement` (its title placeholder sits off the slide, so a label goes in the body's first line); with a photo: `Big statement with image - Dark Blue` (`Light`, `Light Blue`) | ~300 characters; picture needs a file |
 | A story and its conclusion | `Story / Summary` | story ~130, conclusion ~80 characters |
 | Two, three or four parallel points | `Two/Three/Four Column Panels` (`… Panels Icon` only with icon files); plain text: `Two/Three/Four Column` | 2–3 short paragraphs per panel, ~250 characters at three |
-| Headed comparison (before/after, option A/B, risks/mitigations) | `Two Column Comparison`; three or four options: `Three/Four Column Comparison` | header one line; body ~320 characters at two columns, ~250 at three, ~175 at four. Risks with mitigations always pair in `Two Column Comparison` (risk left, mitigation right), up to four pairs per slide, a fifth pair starts a second slide of the same layout |
+| Headed comparison (before/after, option A/B, risks/mitigations) | `Two Column Comparison`; three or four options: `Three/Four Column Comparison` | header one line; body ~320 characters at two columns, ~250 at three, ~175 at four. Risks with mitigations always pair in `Two Column Comparison` (risk left, mitigation right), up to four pairs per slide, a fifth pair starts a second slide of the same layout; each entry ≤ 2 lines so the pairs stay level, longer pairs go in a `Title Sub and Content` table with one row per pair |
 | One chart | `Single chart with lead-in text`; with commentary: `Single chart with supporting text` | ≤ 8 categories; ≤ 7 bullets |
 | Two to six charts | `Two charts`, `Three charts`, `Four charts`, `Six charts`, each also `… with supporting text` | one header line per chart |
 | A table | `Title Sub and Content` (lead-in + table) or `Title and Content` | ≤ 12 rows; two tables: `Two Content` |
@@ -27,35 +27,40 @@ Pick the layout from the shape of the content, not from taste, so the same brief
 | The content is… | Layout | Limits |
 |---|---|---|
 | The opening | `1_Cover slide Opt 1b` | as above |
-| Purpose or agenda | `Purpose`; `Agenda` | one sentence ~100 characters; 4 items |
-| A new chapter | `Section divider - Dark`; `Sub-section divider` | ~30 characters |
-| Overall highlights with risks and a KPI table | `Overall Highlights` | 9 and 4 bullets; table 4–5 rows |
+| Purpose and contents (slide 2) | `Agenda`: `head1` = `PURPOSE`, `col1` = the purpose as one statement without "and", `col2` = the contents, one item per line (the layout numbers them); never the items in `col1`, which is 32 pt. `Purpose` only when there is no contents list | purpose ~60 characters; 4 items |
+| A new chapter | `Sub-section divider`; `Section divider - Dark` only when asked for a dark one | ~30 characters |
+| Overall highlights with risks and a KPI table | `Overall Highlights` (its table is a supporting table; a KPI set of 3+ metrics gets its own `ScoreCard Tables` or `Key Metrics` slide) | 9 and 4 bullets; table 4–5 rows |
 | Highlights, risks and mitigations by region or function | `Highlights, Risks & Mitigations` | two panels, 6–12 short lines each |
 | Three columns of performance points with a takeaway | `Quarterly Performance` | 3 bullets per column |
 | Lead column plus three topics | `Work Underway` | 6 bullets per column |
-| Executive summary narrative with call-outs | `Ex Summary` | narrative ~700 characters; 6 call-outs |
+| Executive summary narrative with call-outs | `Ex Summary` (only with six icon files; otherwise `Purpose`) | narrative ~700 characters; 6 call-outs |
 | Scorecard: KPI strips, small charts, commentary | `ScoreCard`; tables only: `ScoreCard Tables` | tables 2–3 rows; 4 bullets |
-| KPI tiles | `Key Metrics` (7 tiles) | one metric and 1–2 lines each |
+| KPI tiles | `Key Metrics` (exactly 7 tiles, each a tile dict); fewer: `ScoreCard Tables` or `Four Content Sub` | one metric and 1–2 lines each |
 | Financial table | `Financial Performance (full Portfolio)`; costs: `Cost Summary` | ≤ 14 rows; columns are this period, prior period, same period last year, then a change column against the prior period, with the unit in the first header cell; rows grouped Operating, Financial, Balance sheet |
 | Chart with table and commentary | `Performance Against Plan` / `… 2`; six charts: `Summary Financial Metrics` | |
-| Balance sheet and dividend | `Balance Sheet & Dividend Review` | two charts, 2 bullets each |
+| Balance sheet and dividend | `Balance Sheet & Dividend Review` (only with two charts; tables go on `ScoreCard Tables`) | two charts, 2 bullets each |
 | Investor relations | `QBR: Investor Relations Update` | ~8 bullets per column |
 | Customers and markets | `Customers & Markets` | |
 | People or workforce | `People Dashboard`; labour map: `Labour Relations Landscape` (map labels are free shapes) | |
 | Risks with pictures | `Risks & Mitigation` | ≤ 10 rows, 4 pictures |
 | Progress photos | `Progress Pictures`, `x2`, `x3`, `x4`; with text: `Images & Messaging` | one caption line each |
-| Outlook and guidance | `Outlook` | main table ≤ 8 rows |
+| Outlook and guidance | `Outlook` (main table plus its two side panels, each a one-column table: header and 2–3 lines) | main table ≤ 8 rows |
 | The close | `Thank you Opt 1`; questions: `Q&A` | |
 
 Rules:
 
 - **Named layouts only.** A free-form slide (`free_slide`, on `Title Only`) is allowed only when no layout fits (a drawn process, a map); name it in the reply and it is logged as free-form. Never rebuild a layout by hand.
 - One idea per slide. When text exceeds a limit, shorten or split it onto a second slide of the same layout; never shrink the type or move the placeholders.
+- **Every table and chart placeholder of the layout gets content** (`None` draws a replace box). A dropped panel leaves the layout's panel art bare, and the checker fails it. When the content has fewer tables or charts than the layout, choose the layout that matches (`ScoreCard Tables` for two tables, `Title Sub and Content` for one), never a dashboard with gaps.
+- Tables are passed as `{"header", "rows"}` and styled by the kit as the template's samples are (8 pt, navy header, banded rows, white column rules, figures centred). A table's title is passed as `title` and becomes the table's own spanning navy first row above the column headers (the template's tables carry their titles inside), unless the layout gives that table a header placeholder; a row with only its first cell filled is a group row; a row named Total is bold; KPI tiles are `{"metric", "sub", "value", "unit", "note"}`.
 - **The person's words are kept word for word**, including capitalisation, labels and order, on every slide and in every format, not only when restyling. Titles you write yourself follow the voice rules; titles and text they gave do not get recased or relabelled. The `--required-text` file you hand the checker is their text exactly as given, never an edited copy.
 - Titles are one-sentence statements in sentence case, ≤ 2 lines. When the brief gives none, write each from that slide's own content and list them under the assumptions.
 - Every deck: cover, content slides, closing; agenda when it has four or more sections; dividers only in decks of 8+ slides.
-- Default outlines when only a topic is given (figures to come or placeholders agreed), fixed so two builds match. Executive Summary, 8 slides: cover; `Statement` with the headline; `Agenda`; `Three Column Panels` with the themes; `Two Column Comparison` (what is working / what needs attention); `Single chart with supporting text` (chart marked "CHART: replace" without data); `Title Sub and Content` with the plan as a table; `Thank you Opt 1`. Detailed View, 8 slides: cover; `Purpose`; `Overall Highlights`; `ScoreCard Tables` with the headline figures against prior period and target; `Quarterly Performance`; `Highlights, Risks & Mitigations`; `Outlook`; `Thank you Opt 1`. Drop a slide only when the person asks for a shorter deck, and say which.
+- Default outlines when only a topic is given (figures to come or placeholders agreed), fixed so two builds match. Executive Summary, 8 slides: cover; `Agenda` (purpose and contents); `Three Column Panels` with the themes; `Two Column Comparison` (what is working / what needs attention); `Single chart with supporting text` (chart marked "CHART: replace" without data); `Title Sub and Content` with the plan as a table; `Story / Summary` with the headline and its conclusion; `Thank you Opt 1`. Detailed View, 8 slides: cover; `Agenda`; `Overall Highlights`; `ScoreCard Tables` with the headline figures against prior period and target; `Quarterly Performance`; `Highlights, Risks & Mitigations`; `Outlook`; `Thank you Opt 1`. Drop a slide only when the person asks for a shorter deck, and say which.
 - When the person's own text exceeds a limit, keep their words and the layout as they are, and name in the reply the line that needs shortening and by roughly how much.
+- A panel or column (`Column`, `Panels`, `Comparison` layouts) is a list of lines: the first is its head and the kit sets it bold, the rest it sets regular; never pass every line as a `(text, 0)` bullet or the column comes out all bold.
+- Variety: in a deck of six or more content slides no layout is used twice in a row and at least four different layouts appear; the content decides which, the tables above give the choice.
+- On a free-form slide nothing sits beside or under the logo: free text and shapes stay inside the title placeholder's width.
 
 ## Brand rules the template does not enforce
 
@@ -74,9 +79,11 @@ From the Brand Identity Guidelines, October 2025 (`references/brand-guidelines-2
 
 ## Reply format
 
-Deliver only the deck, the build script and the run record. Renders go in a `render/` folder, the LibreOffice profile outside the working folder, and nothing else is left behind: no proxy decks, stray PDFs, copied kits or virtual environments.
+Deliver the deck. The build script and the run record `<deck>.pptx.run.json` are written beside it but handed over only when the person asks for them, and the reply does not list them. Renders go in a `render/` folder, the LibreOffice profile outside the working folder, and nothing else is left behind: no proxy decks, stray PDFs, copied kits or virtual environments.
 
-The first line of the reply is the template line: the template chosen and why (the router's reason, and whether a question was asked or the default applied). Nothing comes before it, not a greeting and not a "your deck is ready" sentence; the file name and slide count belong with the slides built. Then every source `brand_sources.py` resolved, each with the version it reports (both templates when both are present); then assumptions and placeholders, if any. Then the slides built (number, layout name, title), any free-form slide and why, what was checked (checker run, rendered and looked at, or why not; whether Open Sans was installed for the preview), and any departure from the system in one line each. Do not describe the brand rules back to the person.
+The first line of the reply is the template line: the template chosen and why (the router's reason, and whether a question was asked or the default applied). Nothing comes before it, not a greeting, not a progress note ("Copying deliverables"), not a "your deck is ready" sentence; the file name and slide count belong with the slides built. The sources and their versions go in the run record and the log, never in the reply; then assumptions and placeholders, if any. Then the slides built (number, layout name, title), any free-form slide and why, what was checked (checker run, rendered and looked at, or why not; whether Open Sans was installed for the preview), and the review findings kept and why, and any departure from the system in one line each. Do not describe the brand rules back to the person. No log line, no sources list and no file list beyond the deck in the reply: the run record carries the trace.
+
+**When you stop to ask**, the reply is the questions and nothing else. First line: **Before I build, I need N answers** (one answer: "one answer"). Then the numbered questions, content first, each ending with the default you will use; the router's template question is one of them when it applies. Then, if it helps, the proposed outline as a numbered list of layout and title. Last line: **Reply with the answers, or "just go" and I'll use the defaults.** No template line, no sources, no log line, no checks. Every placeholder, file name and glob in the reply is written in backticks, and a placeholder is never digits alone: Copilot turns `[00]` into a citation link and strips it (write `[00 count]`), and chat markdown reads `*` as emphasis, so the person sees empty items. Name the attachments on the reply, never a sandbox folder.
 
 The kit writes the log line on `save()` (a rebuild of the same request to the same file replaces the earlier line). When no deck is saved, log by hand with the template as routed (or none), `--asked` when you stopped on a question, no output, and a note saying why you stopped, for example:
 
@@ -89,7 +96,7 @@ python3 scripts/brand_log.py --tail 3
 
 Rebuild it on the routed template rather than patching fonts and colours in place: patched files keep foreign theme fonts and effects. Read every slide's text first; map each slide to a layout with the tables above (title and bullets become `Title and Content` or `Title Sub and Content`; three boxes become `Three Column Panels`); ask only for the deck name and date if they are not in the file, with a proposed default; build; check; reply with what changed and anything you could not carry over.
 
-"Keep the content" means every sentence word for word, in its original order and on its original slide, titles, credits and footers included. Change case, size, position and colour; do not rewrite titles, reorder lines, drop credits, or add slides (no closing slide unless the original had one). Offer title rewrites as a separate list in the reply.
+"Keep the content" means every sentence word for word, in its original order and on its original slide, titles, credits and footers included. Change font, size, position and colour, never the case or wording of their text; do not rewrite titles, reorder lines, drop credits, or add slides (no closing slide unless the original had one). Write the original's extracted text to a file and hand it to the checker as `--required-text` (it is case-sensitive). Offer title rewrites as a separate list in the reply.
 
 ## Other formats (only when explicitly asked for in Newmont style)
 
@@ -98,7 +105,8 @@ Apply the guidelines PDF directly; there is no approved template for these in th
 - **Word, PDF, Docs.** Standard document (guidelines p30): a dark navy header band with the reversed logo left; title Open Sans Bold 20/21 pt navy; intro Open Sans Light 15/21 pt; section heads Montserrat Regular 10/12 pt caps with 0.5 pt letter-spacing in `#0C2B82`; body Open Sans Regular 9/12 pt; footer "NEWMONT CORPORATION" in Montserrat caps left, page number right. Report or memo (p31): monogram top-left, a Montserrat 10 pt caps label in `#3A68C5`, title Open Sans Bold 20/27 pt, section heads Open Sans Regular 14 pt caps, lead 12/16 pt, body 9/12 pt, footer "NEWMONT CORPORATION | [DOCUMENT TITLE]" left and "DATE | PAGE x OF y" right above a rule. Tables: dark blue header row with white bold text, 0.5 pt grey rules. Call-outs on `#D9E8EC`.
 - **Excel.** Open Sans throughout, header row `#0C2B82` with white bold text, no banding or borders other than 0.5 pt `#A3A7AA` rules, numbers right-aligned with units in the header, charts styled as above.
 - **Email and signatures.** Verdana (Tahoma as alternate), the signature block and banner sizes from guideline section 9; never embed the logo at less than the minimum screen size.
-- **Web pages and HTML.** Open Sans from Google Fonts; the tokens below; square corners; the logo top-left or top-right with clear space; eyebrows in dark blue caps; call-outs on the pale panel.
+- **Web pages and HTML.** Open Sans from Google Fonts; the tokens below; square corners; the logo top-left or top-right with clear space; eyebrows in dark blue caps; call-outs on the pale panel. Write the person's text into the source exactly as given, casing included; `text-transform` only on text you wrote; check the stripped source for every line of theirs, case-sensitively, before delivering.
+- **Every other format**: render it (headless Chrome, LibreOffice) and look before delivering; with no renderer in the sandbox, say "render skipped: no renderer in this sandbox" and that the text was checked instead. In a Word memo, type the person's To/From/Date/Subject lines and points exactly as given (label, colon, casing, order); the only text you add is the MEMO label and the footer, no sub-headings or intro sentence.
 
 ```css
 :root{

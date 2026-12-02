@@ -20,7 +20,7 @@ Cover photos are baked into the layouts (free shapes), so pick the variant for i
 |---|---|---|---|---|
 | `Section divider - Dark` | Section break: blue/cyan/gold block graphic, no title placeholder | 13: divider text (48pt) | 1-2 lines, ~30 chars | 20 |
 | `Sub-section divider` | Lighter-weight break: navy full-bleed, large left title | 0: title (48pt) | 1-2 lines, ~35 chars | 21 |
-| `Agenda` | Agenda with purpose statement left, numbered items right | 0: title; 1: "PURPOSE" label (12pt bold); 13: purpose sentence (32pt); 14: agenda items (18pt, numbered) | Purpose ~60 chars; 4 items of ~110 chars (reduce to 16/14/12pt for more) | 24 |
+| `Agenda` | Purpose-and-contents slide (slide 2 of every deck): purpose statement left, numbered items right; fill `head1`=`PURPOSE`, `col1`=purpose, `col2`=items | 0: title; 1: "PURPOSE" label (12pt bold); 13: purpose sentence (32pt); 14: agenda items (18pt, numbered) | Purpose ~60 chars; 4 items of ~110 chars (reduce to 16/14/12pt for more) | 24 |
 | `Purpose` | One purpose statement on navy with gold edge | 0: small label (12pt, e.g. "Purpose of this document:"); 13: statement (36pt) | 1 sentence, ~100 chars | 25 |
 
 ## Content (text-led)

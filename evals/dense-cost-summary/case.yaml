@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: dense-cost-summary
+expected_outcome: |
+  A data-heavy cost deck: 16 cost lines plus four key points. Detailed View (cost summary). The
+  cost table goes on Cost Summary (key points left, table right) at the template's dense 8 pt
+  style with every row verbatim, unit in the header, grouped rows as grey group rows if the brief
+  groups them, Total rows bold; the four key points word for word in the key-points placeholder. A
+  cover and a close are added (a deck was asked for). No text overflows (critic has no HIGH
+  finding), the checker passes.

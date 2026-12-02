@@ -36,20 +36,30 @@ def main():
     if files:
         pw('upload', 'input[type=file]', files[0]) if len(files) == 1 else [pw('upload', 'input[type=file]', f) for f in files]
         time.sleep(5)
-    pw('click', '[aria-label^="Message"]')
-    lines = body.split('\n')
-    for i, ln in enumerate(lines):
-        if ln: pw('type', ln)
-        if i < len(lines) - 1: pw('press', 'Shift+Enter')
-    time.sleep(1); pw('shot', str(out / 'composed.png'))
+    def compose():
+        lines = body.split('\n')
+        for i, ln in enumerate(lines):
+            if ln: pw('type', ln)
+            if i < len(lines) - 1: pw('press', 'Shift+Enter')
+    def typed(): return int(pw('eval', "(document.querySelector('[aria-label^=\"Message\"]')||{innerText:''}).innerText.trim().length") or 0)
+    pw('click', '[aria-label^="Message"]'); compose(); time.sleep(1)
+    if typed() < len(body) // 2:  # the box did not take the text (focus lost after a page reload): once more by role
+        pw('clickrole', 'textbox', 'Message ' + aname); time.sleep(1); pw('press', 'Meta+a'); pw('press', 'Delete'); compose(); time.sleep(1)
+    pw('shot', str(out / 'composed.png'))
     pw('press', 'Enter'); t0 = time.time(); time.sleep(10)
     last, stable = '', 0
-    while time.time() - t0 < 1500:
+    while time.time() - t0 < 1800:
         time.sleep(15); cur = log_text(); b = busy()
-        if cur == last and not b: stable += 1
+        url = pw('url')
+        if 'login.microsoftonline' in url or 'autherror' in url or '/preview' not in url:
+            (out / 'harness-error.txt').write_text('page left the Preview: ' + url.strip()[:200])
+            break  # the session expired or the page moved: a person must sign in again
+        tail = cur.rstrip()[-400:]
+        thinking = re.search(r'(Thinking|Working on it|Thought process|Show more)\s*$', tail) is not None
+        if cur == last and not b and not thinking: stable += 1
         else: stable = 0
         last = cur
-        if stable >= 2: break
+        if stable >= 4: break  # a minute of unchanged text with no Thinking state: the reply is complete
     el = time.time() - t0
     (out / 'transcript.txt').write_text(last)
     pw('shot', str(out / 'final.png'))

@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: template-only-strategy-shell
+expected_outcome: |
+  A structure-only request on the Executive Summary side: a six-slide shell for a strategy
+  proposal with the deck name and date given. The router matches strategy and proposal, so no
+  question. The agent builds six slides from the Executive Summary default outline trimmed to six
+  (cover, Statement headline, Three Column Panels themes, Two Column Comparison, Title Sub and
+  Content plan table, Thank you Opt 1, or an equally sensible six and says which it dropped),
+  every text a bracketed placeholder that says what goes there, titles written as placeholders or
+  sentence-case statements, no panel empty, reply lists the placeholders.
