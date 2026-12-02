@@ -13,7 +13,9 @@ DV_NAME = "Newmont_PPT Template_Detailed View_Feb_2026.pptx"
 EXPECTED = ["SKILL.md", pkg.MOVED_FILE, "brand-values.json", "brand-sources.json",
             "brand-sources/Brand Guidelines October 2025.pdf",
             "brand-sources/Newmont_PPT Template_Executive Summary_Feb_2026.pptx", "brand-sources/" + DV_NAME] + \
-           ["scripts/" + s for s in pkg.SCRIPTS] + ["references/" + r for r in pkg.REFERENCES]
+           ["scripts/" + s for s in pkg.SCRIPTS] + ["references/" + r for r in pkg.REFERENCES] + \
+           ["references/thumbs/%s/%s" % (t, f) for t in ("detailed_view", "executive_summary")
+            for f in sorted(os.listdir(os.path.join(ROOT, "references", "thumbs", t)))]  # layout thumbnails for storyboards
 REAL_DV = os.path.join(ROOT, "brand-sources", "Newmont_PPT Template_Detailed View_Feb_2026.pptx")
 
 

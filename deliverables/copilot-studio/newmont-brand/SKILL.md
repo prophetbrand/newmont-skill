@@ -119,6 +119,7 @@ Required: read this section in `references/skill-layouts-and-brand-rules.md` (mo
 | `d.add(layout_name, **fills)` | adds one slide; text is a string (paragraphs on `\n`), a list of strings, `(text, level)` bullets or `[(text, bold, italic), …]` runs; `picN` takes a file path or `None` (a wrong path raises); `chartN` a dict `{"type", "categories", "series"}` or `None`; `tableN` or a content role a dict `{"header", "rows"}` (optional `title`, a spanning first row) (type 8 to 12 pt and row height grow with the box; `size` overrides within 8 to 12) or a KPI tile `{"metric", "sub", "value", "unit", "note"}`, or `None`; `None` draws a "PHOTO/CHART/TABLE: replace" box; unfilled placeholders are removed. Put a chart in a `chartN` role and a table in a `tableN` or content role; a chart in a table placeholder (or the reverse) becomes an unlinked frame the checker counts as free-form |
 | `d.free_slide(title)` | a `Title Only` slide for the rare case no layout fits; draw on it with the module functions `text`, `rect`, `picture` (`from newmont_deck import text, rect, picture`) |
 | `d.save(path)` | writes the deck, the run record `<path>.run.json`, and the request log line |
+| `d.storyboard(path)` | a PNG of the slides as captioned layout thumbnails, attached with the deck; `scripts/storyboard.py` does the same for a proposed outline |
 
 ```python
 import sys; sys.path.insert(0, 'scripts')  # this skill's scripts/ (its full path if run elsewhere)
@@ -149,7 +150,7 @@ python3 scripts/check_deck.py deck.pptx --template executive_summary --deck-name
 soffice -env:UserInstallation=file:///tmp/lo-profile --headless --convert-to pdf --outdir render deck.pptx   # or d.save(path, render=True)
 ```
 
-Both `--template` and `--deck-name` are required, and the checker exits 1 on any FAIL. It confirms that the deck's master is the chosen template's (theme name) and every slide uses one of its named layouts, that no slide carries free shapes except those listed as free-form, that no placeholder prompt or empty table/chart panel remains, that any font or colour you set explicitly is approved, that what you added is flat, that the footer carries the deck name and the page number field is present, the slide size, and the required text. Fix every FAIL.
+Both `--template` and `--deck-name` are required; the checker exits 1 on any FAIL (template and layouts, free shapes, empty prompts or panels, fonts and colours, flat shapes, footer and page number, slide size, required text). Fix every FAIL.
 
 **Adversarial review.** Then `python3 scripts/critique_deck.py deck.pptx`: it raises what a reviewer would object to on sight (overflow, a title over two lines, a sparse slide, an under-filled table, a repeated figure, an empty lead-in). Answer every finding before delivering: fix it and rerun, or keep it and give the reason in the reply under "Review". A HIGH finding (exit 2) is never delivered. Then look at the rendered pages.
 

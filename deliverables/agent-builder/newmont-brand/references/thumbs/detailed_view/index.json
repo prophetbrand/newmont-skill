@@ -1,0 +1,191 @@
+{
+ "template": "detailed_view",
+ "file": "Newmont_PPT Template_Detailed View_Feb_2026.pptx",
+ "version": "Feb 2026 (sha b186e9dd0245)",
+ "layouts": {
+  "Cover slide Opt 1": {
+   "file": "cover-slide-opt-1.jpg",
+   "source": "sample 16"
+  },
+  "Cover slide Opt 1b": {
+   "file": "cover-slide-opt-1b.jpg",
+   "source": "sample 17"
+  },
+  "Cover slide Opt 2": {
+   "file": "cover-slide-opt-2.jpg",
+   "source": "sample 18"
+  },
+  "Cover slide Opt 2b": {
+   "file": "cover-slide-opt-2b.jpg",
+   "source": "sample 19"
+  },
+  "3_Cover slide Opt 1b": {
+   "file": "3-cover-slide-opt-1b.jpg",
+   "source": "sample 15"
+  },
+  "1_Cover slide Opt 1b": {
+   "file": "1-cover-slide-opt-1b.jpg",
+   "source": "sample 14"
+  },
+  "Section divider - Dark": {
+   "file": "section-divider-dark.jpg",
+   "source": "sample 20"
+  },
+  "Q&A": {
+   "file": "q-a.jpg",
+   "source": "sample 22"
+  },
+  "Q&A Option 2": {
+   "file": "q-a-option-2.jpg",
+   "source": "sample 23"
+  },
+  "Purpose": {
+   "file": "purpose.jpg",
+   "source": "sample 25"
+  },
+  "Sub-section divider": {
+   "file": "sub-section-divider.jpg",
+   "source": "sample 21"
+  },
+  "Agenda": {
+   "file": "agenda.jpg",
+   "source": "sample 24"
+  },
+  "Overall Highlights": {
+   "file": "overall-highlights.jpg",
+   "source": "sample 27"
+  },
+  "Title and Content": {
+   "file": "title-and-content.jpg",
+   "source": "sample 69"
+  },
+  "Financial Performance (full Portfolio)": {
+   "file": "financial-performance-full-portfolio.jpg",
+   "source": "sample 55"
+  },
+  "ScoreCard": {
+   "file": "scorecard.jpg",
+   "source": "sample 28"
+  },
+  "ScoreCard Tables": {
+   "file": "scorecard-tables.jpg",
+   "source": "sample 29"
+  },
+  "Highlights, Risks & Mitigations": {
+   "file": "highlights-risks-mitigations.jpg",
+   "source": "sample 37"
+  },
+  "People Dashboard": {
+   "file": "people-dashboard.jpg",
+   "source": "sample 41"
+  },
+  "Labour Relations Landscape": {
+   "file": "labour-relations-landscape.jpg",
+   "source": "sample 42"
+  },
+  "Risks & Mitigation": {
+   "file": "risks-mitigation.jpg",
+   "source": "sample 52"
+  },
+  "Images & Messaging": {
+   "file": "images-messaging.jpg",
+   "source": "sample 46"
+  },
+  "1_Images & Messaging": {
+   "file": "1-images-messaging.jpg",
+   "source": "sample 47"
+  },
+  "Progress Pictures": {
+   "file": "progress-pictures.jpg",
+   "source": "sample 48"
+  },
+  "Progress Pictures x2": {
+   "file": "progress-pictures-x2.jpg",
+   "source": "sample 49"
+  },
+  "Progress Pictures x3": {
+   "file": "progress-pictures-x3.jpg",
+   "source": "sample 50"
+  },
+  "Progress Pictures x4": {
+   "file": "progress-pictures-x4.jpg",
+   "source": "sample 51"
+  },
+  "Quarterly Performance": {
+   "file": "quarterly-performance.jpg",
+   "source": "sample 53"
+  },
+  "Balance Sheet & Dividend Review": {
+   "file": "balance-sheet-dividend-review.jpg",
+   "source": "sample 56"
+  },
+  "QBR: Investor Relations Update": {
+   "file": "qbr-investor-relations-update.jpg",
+   "source": "sample 57"
+  },
+  "Commercial Performance Summary ": {
+   "file": "commercial-performance-summary.jpg",
+   "source": "sample 58"
+  },
+  "Performance Against Plan": {
+   "file": "performance-against-plan.jpg",
+   "source": "sample 59"
+  },
+  "Performance Against Plan 2": {
+   "file": "performance-against-plan-2.jpg",
+   "source": "sample 60"
+  },
+  "Customers & Markets": {
+   "file": "customers-markets.jpg",
+   "source": "sample 61"
+  },
+  "Outlook": {
+   "file": "outlook.jpg",
+   "source": "sample 63"
+  },
+  "Ex Summary": {
+   "file": "ex-summary.jpg",
+   "source": "sample 64"
+  },
+  "Key Metrics": {
+   "file": "key-metrics.jpg",
+   "source": "sample 65"
+  },
+  "Summary Financial Metrics": {
+   "file": "summary-financial-metrics.jpg",
+   "source": "sample 66"
+  },
+  "Cost Summary": {
+   "file": "cost-summary.jpg",
+   "source": "sample 67"
+  },
+  "Work Underway": {
+   "file": "work-underway.jpg",
+   "source": "sample 68"
+  },
+  "Thank you Opt 1": {
+   "file": "thank-you-opt-1.jpg",
+   "source": "sample 70"
+  },
+  "Thank you Opt 2": {
+   "file": "thank-you-opt-2.jpg",
+   "source": "sample 71"
+  },
+  "Thank you Opt 3": {
+   "file": "thank-you-opt-3.jpg",
+   "source": "sample 73"
+  },
+  "Thank you Opt 4": {
+   "file": "thank-you-opt-4.jpg",
+   "source": "sample 72"
+  },
+  "Thank you Opt 5": {
+   "file": "thank-you-opt-5.jpg",
+   "source": "sample 74"
+  },
+  "Title Only": {
+   "file": "title-only.jpg",
+   "source": "sample 30"
+  }
+ }
+}

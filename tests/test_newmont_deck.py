@@ -334,6 +334,29 @@ class KitRulesTest(unittest.TestCase):
         self.assertIn("reaches into the logo zone", r.stdout)
         self.assertEqual(r.returncode, 2)
 
+    def test_storyboard_from_thumbnails(self):
+        import storyboard
+        from PIL import Image
+        for template in ("detailed_view", "executive_summary"):
+            with open(os.path.join(SCRIPTS, "..", "references", "thumbs", template, "index.json")) as f:
+                index = json.load(f)["layouts"]
+            prs = Presentation(brand_sources.resolve([template])[template]["path"])
+            self.assertEqual(set(index), {l.name for l in prs.slide_masters[0].slide_layouts})  # every layout has a thumb
+        tmp = tempfile.mkdtemp()
+        out = storyboard.storyboard("executive_summary", [("1_Cover slide Opt 1", "Cover: [T]"), ("Agenda", "Purpose and contents"),
+                                                          ("Three Column Panels", "Three themes"), ("Thank you Opt 1", "Close")],
+                                    os.path.join(tmp, "sb.png"))
+        im = Image.open(out)
+        self.assertEqual(im.size[0], 18 * 2 + 3 * 360 + 2 * 18)  # three tiles per row
+        self.assertGreater(im.size[1], 2 * 200)  # two rows
+        d = Deck("executive_summary", NAME, activation_path=ACT)
+        d.add("1_Cover slide Opt 1", title="[Title]", subtitle="[S]")
+        d.add("Thank you Opt 1", title="Thank you")
+        self.assertEqual(d.captions, ["[Title]", "Thank you"])
+        self.assertTrue(os.path.exists(d.storyboard(os.path.join(tmp, "deck-sb.png"))))
+        with self.assertRaisesRegex(ValueError, "No thumbnail"):
+            storyboard.storyboard("executive_summary", [("No such layout", "x")], os.path.join(tmp, "bad.png"))
+
     def test_table_title_header_spans_and_text_columns_stay_left(self):
         s = self.d.add("Title and Content", title="[T]", body={
             "header": ["Plan", "", ""], "rows": [["Phase", "When", "6.3 to 6.5 Moz"], ["Close", "Q2", "Reviews done"]]})

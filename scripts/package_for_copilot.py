@@ -14,7 +14,7 @@ import brand_sources
 
 MAX_FILE, MAX_ZIP, MAX_CHARS, MAX_DESC = 25_000_000, 50_000_000, 20_000, 1_000
 SCRIPTS = ["brand_sources.py", "route_template.py", "brand_log.py", "catalog_layouts.py", "inspect_pptx.py",
-           "newmont_deck.py", "check_deck.py", "critique_deck.py"]
+           "newmont_deck.py", "check_deck.py", "critique_deck.py", "storyboard.py"]
 REFERENCES = ["layouts-executive-summary.md", "layouts-detailed-view.md", "brand-guidelines-2025-10.md", "template-sample-slides.md",
               "template-conventions.md"]
 KEEP = ["Phase 1", "Phase 2", "Phase 3", "Before you build", "Choosing layouts", "Brand rules the template does not "
@@ -261,7 +261,10 @@ def plan(template, workdir, profile="agent-builder"):
                          + ", ".join(missing))
     raw["sources_dir"], raw["values_file"], raw["log_file"] = "brand-sources", "brand-values.json", "logs/requests.jsonl"
     files += [("brand-values.json", cfg["values_file"])] + [("scripts/" + s, os.path.join(ROOT, "scripts", s))
-              for s in SCRIPTS] + [("references/" + r, os.path.join(ROOT, "references", r)) for r in REFERENCES]
+              for s in SCRIPTS] + [("references/" + r, os.path.join(ROOT, "references", r)) for r in REFERENCES] + [
+        ("references/thumbs/%s/%s" % (t, f), os.path.join(ROOT, "references", "thumbs", t, f))
+        for t in sorted(os.listdir(os.path.join(ROOT, "references", "thumbs"))) if not t.startswith(".")
+        for f in sorted(os.listdir(os.path.join(ROOT, "references", "thumbs", t)))]
     skill, moved = build_skill_md(open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read(),
                            sandbox_note(included, missing, derived))
     data = [("SKILL.md", skill.encode("utf-8")), (MOVED_FILE, moved.encode("utf-8")),

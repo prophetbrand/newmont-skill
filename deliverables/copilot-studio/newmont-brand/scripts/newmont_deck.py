@@ -154,7 +154,7 @@ class Deck:
         for m in masters[1:]:
             if "everyday" in catalog_layouts.theme_info(m)["theme"].lower():
                 self.layouts.update({EVERYDAY + l.name: l for l in m.slide_layouts})
-        self.used, self.free = [], set()
+        self.used, self.free, self.captions = [], set(), []
 
     def _delete_samples(self):
         strip_sample_slides(self.prs)
@@ -194,7 +194,15 @@ class Deck:
                                          or not ph.text_frame.text.strip()):
                 _drop(ph)
         self.used.append(layout_name)
+        self.captions.append(str(fills.get("title") or fills.get("subtitle") or fills.get("body") or "")[:80])
         return slide
+
+    def storyboard(self, path, captions=None):
+        """A PNG preview of the deck's slides as layout thumbnails with captions (plain words and the title): the
+        same picture `scripts/storyboard.py` makes for a proposed outline before the build. Attach it with the deck."""
+        import storyboard
+        caps = captions or self.captions
+        return storyboard.storyboard(self.template, list(zip(self.used, caps)), path)
 
     def _furniture(self, slide, layout, targets):
         """python-pptx does not clone DATE/FOOTER/SLIDE_NUMBER; copy them from the layout and fill them."""

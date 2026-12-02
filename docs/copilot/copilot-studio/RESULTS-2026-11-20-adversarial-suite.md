@@ -126,3 +126,10 @@ Published on 2 December at 5:26 PM with these two changes.
 The proposed outline and the slides-built list named slides by their internal layout names ("1_Cover slide Opt 1", "Title Sub and Content"), which tell the person nothing about what they are agreeing to. The reply rules in `SKILL.md` and STEP 7 (and the question reply in STEP 4) of both Instructions texts now describe each slide in plain words with its title ("Cover", "Purpose and contents", "Three panels, one per site", "Risk register table"); layout names stay in the run record.
 
 Published on 2 December at 5:38 PM with the plain-words slide lists.
+
+## Storyboard previews, notes rule, 2 December
+
+The sandbox cannot render a deck, so previews come from the templates themselves: `scripts/render_layout_thumbs.py` renders one thumbnail per layout from each template's own sample slides (97 layouts, 0.8 MB, in `references/thumbs/`, shipped in both packages), and `scripts/storyboard.py` (also `d.storyboard(path)` in the kit) composes the proposed or built outline as numbered, captioned tiles. The rules attach the storyboard with a question reply's outline, so the person sees the shape of each slide before answering, and beside the delivered deck. Package members are 13.4 MB of the 14.5 MB budget.
+
+Speaker notes and slide comments are never added unless asked (a Teams reviewer's deck had notes the agent chose to write; the kit itself writes none). Dean's earnings-recap brief is a new eval case, `earnings-recap-town-hall`, run in the 2 December brand pass.
+

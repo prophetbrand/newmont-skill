@@ -1,0 +1,211 @@
+{
+ "template": "executive_summary",
+ "file": "Newmont_PPT Template_Executive Summary_Feb_2026.pptx",
+ "version": "Feb 2026 (sha 80564d1019e2)",
+ "layouts": {
+  "Cover slide Opt 1": {
+   "file": "cover-slide-opt-1.jpg",
+   "source": "sample 8"
+  },
+  "Cover slide Opt 1b": {
+   "file": "cover-slide-opt-1b.jpg",
+   "source": "sample 9"
+  },
+  "Cover slide Opt 2": {
+   "file": "cover-slide-opt-2.jpg",
+   "source": "sample 10"
+  },
+  "Cover slide Opt 2b": {
+   "file": "cover-slide-opt-2b.jpg",
+   "source": "sample 11"
+  },
+  "1_Cover slide Opt 1": {
+   "file": "1-cover-slide-opt-1.jpg",
+   "source": "sample 6"
+  },
+  "2_Cover slide Opt 1": {
+   "file": "2-cover-slide-opt-1.jpg",
+   "source": "sample 5"
+  },
+  "Section divider - Dark": {
+   "file": "section-divider-dark.jpg",
+   "source": "sample 12"
+  },
+  "Story / Summary": {
+   "file": "story-summary.jpg",
+   "source": "sample 34"
+  },
+  "Sub-section divider": {
+   "file": "sub-section-divider.jpg",
+   "source": "sample 66"
+  },
+  "Statement": {
+   "file": "statement.jpg",
+   "source": "sample 32"
+  },
+  "Big statement with image - Light Blue": {
+   "file": "big-statement-with-image-light-blue.jpg",
+   "source": "sample 38"
+  },
+  "Big statement with image - Light": {
+   "file": "big-statement-with-image-light.jpg",
+   "source": "sample 39"
+  },
+  "Big statement with image - Dark Blue": {
+   "file": "big-statement-with-image-dark-blue.jpg",
+   "source": "sample 40"
+  },
+  "Agenda Image": {
+   "file": "agenda-image.jpg",
+   "source": "sample 14"
+  },
+  "Agenda": {
+   "file": "agenda.jpg",
+   "source": "sample 15"
+  },
+  "Title and Content": {
+   "file": "title-and-content.jpg",
+   "source": "sample 67"
+  },
+  "Title Sub and Content": {
+   "file": "title-sub-and-content.jpg",
+   "source": "sample 68"
+  },
+  "Two Content": {
+   "file": "two-content.jpg",
+   "source": "sample 70"
+  },
+  "Two Content Sub": {
+   "file": "two-content-sub.jpg",
+   "source": "sample 71"
+  },
+  "Four Content Sub": {
+   "file": "four-content-sub.jpg",
+   "source": "sample 73"
+  },
+  "Single chart with lead-in text": {
+   "file": "single-chart-with-lead-in-text.jpg",
+   "source": "sample 55"
+  },
+  "Single chart": {
+   "file": "single-chart.jpg",
+   "source": "sample 56"
+  },
+  "Two charts": {
+   "file": "two-charts.jpg",
+   "source": "sample 57"
+  },
+  "Three charts": {
+   "file": "three-charts.jpg",
+   "source": "sample 58"
+  },
+  "Four charts": {
+   "file": "four-charts.jpg",
+   "source": "sample 59"
+  },
+  "Six charts": {
+   "file": "six-charts.jpg",
+   "source": "sample 60"
+  },
+  "Single chart with supporting text": {
+   "file": "single-chart-with-supporting-text.jpg",
+   "source": "sample 61"
+  },
+  "Two charts with supporting text": {
+   "file": "two-charts-with-supporting-text.jpg",
+   "source": "sample 62"
+  },
+  "Three charts with supporting text": {
+   "file": "three-charts-with-supporting-text.jpg",
+   "source": "sample 63"
+  },
+  "Four charts with supporting text": {
+   "file": "four-charts-with-supporting-text.jpg",
+   "source": "sample 64"
+  },
+  "Five charts with supporting text": {
+   "file": "five-charts-with-supporting-text.jpg",
+   "source": "sample 65"
+  },
+  "Two Column": {
+   "file": "two-column.jpg",
+   "source": "sample 19"
+  },
+  "Title and Two Content": {
+   "file": "title-and-two-content.jpg",
+   "source": "sample 69"
+  },
+  "Three Column": {
+   "file": "three-column.jpg",
+   "source": "sample 20"
+  },
+  "Four Column": {
+   "file": "four-column.jpg",
+   "source": "sample 21"
+  },
+  "Two Column Comparison": {
+   "file": "two-column-comparison.jpg",
+   "source": "sample 22"
+  },
+  "Three Column Comparison": {
+   "file": "three-column-comparison.jpg",
+   "source": "sample 23"
+  },
+  "Four Column Comparison": {
+   "file": "four-column-comparison.jpg",
+   "source": "sample 24"
+  },
+  "Two Column Panels": {
+   "file": "two-column-panels.jpg",
+   "source": "sample 25"
+  },
+  "Three Column Panels": {
+   "file": "three-column-panels.jpg",
+   "source": "sample 26"
+  },
+  "Four Column Panels": {
+   "file": "four-column-panels.jpg",
+   "source": "sample 27"
+  },
+  "Two Column Panels Icon": {
+   "file": "two-column-panels-icon.jpg",
+   "source": "sample 28"
+  },
+  "Three Column Panels Icon": {
+   "file": "three-column-panels-icon.jpg",
+   "source": "sample 29"
+  },
+  "Four Column Panels Icon": {
+   "file": "four-column-panels-icon.jpg",
+   "source": "sample 30"
+  },
+  "Title abd Sub": {
+   "file": "title-abd-sub.jpg",
+   "source": "empty layout"
+  },
+  "Title Only": {
+   "file": "title-only.jpg",
+   "source": "sample 51"
+  },
+  "Thank you Opt 1": {
+   "file": "thank-you-opt-1.jpg",
+   "source": "sample 74"
+  },
+  "Thank you Opt 2": {
+   "file": "thank-you-opt-2.jpg",
+   "source": "empty layout"
+  },
+  "Thank you Opt 3": {
+   "file": "thank-you-opt-3.jpg",
+   "source": "sample 76"
+  },
+  "Thank you Opt 4": {
+   "file": "thank-you-opt-4.jpg",
+   "source": "sample 77"
+  },
+  "Thank you Opt 5": {
+   "file": "thank-you-opt-5.jpg",
+   "source": "sample 79"
+  }
+ }
+}

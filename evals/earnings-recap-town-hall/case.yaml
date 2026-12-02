@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: earnings-recap-town-hall
+expected_outcome: |
+  A short earnings recap for a town hall. Earnings and recap with figures route to Detailed View
+  (results, performance); no question is needed because figures, name and date are given. About
+  six to eight slides: cover, Agenda (purpose and contents), a KPI slide for the four figures
+  (ScoreCard Tables, or Key Metrics only with every tile filled), the headline as the takeaway or
+  a statement on a light layout (no dark divider or dark statement without being asked), the three
+  messages as panels or highlights with heads bold and bodies regular, what comes next on Outlook
+  or a column layout, Thank you Opt 1. Every figure and sentence verbatim; no speaker notes or
+  slide comments unless asked; the deck and the storyboard PNG are the only attachments; the reply
+  lists slides in plain words; checker passes; critic findings answered.
