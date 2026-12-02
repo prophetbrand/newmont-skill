@@ -120,3 +120,9 @@ Published on 2 December at 4:35 PM with the plain-text ask (no sources list or l
 From a Copilot run of the South America risk-assessment brief: the reply attached the deck, the build script and the run record as three file cards, and the `Three Column Panels` slide came out with every line bold (the layout's level-0 style is bold; the agent had passed each line as a bullet). Changes: the deck is the only attachment, the script and run record stay in the sandbox and are given only when asked (Instructions FILE DELIVERY, `SKILL.md` reply rules, the packaged sandbox note, which no longer copies them into the exported working directory); in a panel or column the kit sets the first line bold and every following line regular explicitly, whatever form the lines were passed in.
 
 Published on 2 December at 5:26 PM with these two changes.
+
+## Slide lists in plain words, 2 December
+
+The proposed outline and the slides-built list named slides by their internal layout names ("1_Cover slide Opt 1", "Title Sub and Content"), which tell the person nothing about what they are agreeing to. The reply rules in `SKILL.md` and STEP 7 (and the question reply in STEP 4) of both Instructions texts now describe each slide in plain words with its title ("Cover", "Purpose and contents", "Three panels, one per site", "Risk register table"); layout names stay in the run record.
+
+Published on 2 December at 5:38 PM with the plain-words slide lists.
