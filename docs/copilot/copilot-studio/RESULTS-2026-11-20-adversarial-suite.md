@@ -164,3 +164,13 @@ The reviewed deck's ranked-bar, stat-column and stakeholder-map slides were the 
 
 Published on 2 December at 7:48 PM, after the draft with the patterns, the planning step and the bullet fix was saved and verified (about 7:09 PM), so the Teams and Copilot channel now serves it. The live earnings-recap run on that draft built six slides with the four headline figures as stat columns and passed 14 of 14 checks. The test-deck gallery artifact now includes the reviewed deck, its rebuild and that run.
 
+
+## 2 December, evening: "brand kit missing" in Copilot, fixed and republished
+
+- **Symptom.** In Microsoft 365 Copilot every build stopped with "the brand kit is missing" and nothing attached.
+- **Cause.** Copilot's sandbox moved to `/app`: the skill is unpacked read-only at `/app/skills/newmont-brand`, code runs in `/app/workspace`, and `/mnt/data` is gone. The new unpacker left only a 146-byte stub `SKILL.md` (name, description, a `bic:bundle` marker) because three zip entries (`SKILL.md`, `brand-sources.json`, `references/skill-layouts-and-brand-rules.md`) were written by `zipfile.writestr` as mode 0600 with no file type. A two-file test skill unpacked normally, which isolated the zip.
+- **Fix (1d69f0e).** The packager writes every entry as a regular 0644 file with folder entries, and a test asserts the modes. `SKILL.md` and both Instructions now say the scripts, references and templates are in the skill's folder, not the working directory.
+- **Draft runs.** Earnings recap built (6 slides, all checks). New generic case `regional-comms-plan` and three variations: the bare brief and the Ghana brief asked questions (right: no content); the just-go and with-regions briefs built 9-slide Executive Summary decks with no HIGH findings.
+- **Published** 2 December, about 8:50 PM ("Your agent published successfully").
+- **Live test in Microsoft 365 Copilot** (copilot.cloud.microsoft → Agents → Newmont Brand Agent): the generic brief got five questions, the outline and the storyboard; "just go" built and attached `regional-communication-plan.pptx` (9 slides, placeholders, one MEDIUM: sparse story slide by design). About 18 minutes to the questions, much slower than Preview.
+- **Open.** One progress line leaked ("Set NEWMONT_BRAND_LOG to a writable path"): the request log defaults to the read-only skill folder.
