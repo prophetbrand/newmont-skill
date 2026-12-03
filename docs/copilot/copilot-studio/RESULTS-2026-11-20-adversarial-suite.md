@@ -200,3 +200,5 @@ Published on 2 December at 7:48 PM, after the draft with the patterns, the plann
 - **Previews.** No mention of rendering unless asked; on request, the storyboard is attached with one line saying it shows layouts, not the person's text (0d65f48).
 - **Draft.** First upload unpacked. Just-go regional brief: deck attached, no render, preview or path mentions. Preview brief: deck plus the storyboard image inline.
 - **Still unknown.** Whether the unpack failure belongs to an upload or happens per chat: the second-chat check returned no readable reply.
+- **Published** 3 December, 9:17 AM.
+- **Live test in Microsoft 365 Copilot**, regional comms just-go brief: 9-slide deck attached, no rendering, preview or path text and no "Files are in" line; the checker passes with no FAIL, and the critic raises one MEDIUM (sparse story slide, by design).
