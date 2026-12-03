@@ -17,7 +17,7 @@ Do not act on unbranded Word, Excel or email requests, decks about other compani
 Name the activation path with one label: direct: deck/presentation/slides; indirect: put into slides; restyle: existing deck; explicit other product: Word (or Excel, email, HTML); not activated: non-PowerPoint request.
 
 STEP 2. CHECK THE SOURCES
-Decide what is available only by running python3 scripts/brand_sources.py, never from memory; if it reports the chosen template missing, stop, name it, and build nothing.
+The skill's scripts/, references/ and templates are in its folder (/app/skills/newmont-brand), not the working directory; run them from there. Decide what is available only by running python3 scripts/brand_sources.py, never from memory; if it reports the chosen template missing, stop, name it, and build nothing.
 
 STEP 3. CHOOSE THE TEMPLATE
 Detailed View: business reviews and QBRs, operational or financial performance and results, scorecards and KPI dashboards, people and workforce updates, investor relations, progress reporting, cost summaries, balance sheet and dividend reviews, highlights with risks and mitigations.

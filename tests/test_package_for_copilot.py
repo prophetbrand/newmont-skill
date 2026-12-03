@@ -79,9 +79,12 @@ class PackageTest(unittest.TestCase):
 
     def test_expected_files_including_slimmed_detailed_view(self):
         with zipfile.ZipFile(self.zip) as z:
-            names = z.namelist()
+            names = [n for n in z.namelist() if not n.endswith("/")]
             dv = z.getinfo("brand-sources/" + DV_NAME).file_size
+            modes = {i.filename: i.external_attr >> 16 for i in z.infolist() if not i.filename.endswith("/")}
         self.assertEqual(sorted(names), sorted(EXPECTED))
+        # Copilot's sandbox unpacks as a non-root user: every file must be a regular file readable by all.
+        self.assertEqual({n: m for n, m in modes.items() if m != 0o100644}, {})
         self.assertLess(dv, 1_000_000)
 
     def test_detailed_view_derived_note(self):
@@ -195,7 +198,7 @@ class RealSourcesTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("packaging it without its sample slides", r.stderr)
             with zipfile.ZipFile(out) as z:
-                self.assertEqual(sorted(z.namelist()), sorted(EXPECTED))
+                self.assertEqual(sorted(n for n in z.namelist() if not n.endswith("/")), sorted(EXPECTED))
                 self.assertLess(z.getinfo("brand-sources/" + DV_NAME).file_size, 25_000_000)
                 self.assertLess(len(z.read("SKILL.md").decode("utf-8")), 20_000)
                 self.assertTrue(all(i.file_size < 25_000_000 for i in z.infolist()))

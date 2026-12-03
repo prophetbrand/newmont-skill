@@ -25,7 +25,7 @@ KEEP = ["Phase 1", "Phase 2", "Phase 3", "Before you build", "Choosing layouts",
 MOVED, MOVED_FILE = KEEP[4:6] + KEEP[8:], "references/skill-layouts-and-brand-rules.md"
 SCRATCH = "/tmp/newmont-work"  # outside the exported working directory (/mnt/data)
 KIT_DROP = ("**Setup check**", "```bash", "If Open Sans")  # setup paragraphs that pip-install or need fonts/soffice
-ZIP_SYS_PATH = "import sys; sys.path.insert(0, 'scripts')  # this skill's scripts/ (its full path if run elsewhere)"
+ZIP_SYS_PATH = "import sys; sys.path.insert(0, '/app/skills/newmont-brand/scripts')  # this skill's scripts/ folder"
 
 
 def mb(n):
@@ -154,16 +154,18 @@ def sandbox_note(included, missing, derived=()):
                   "nothing and log the request as stopped; offer the other template and build on it only if they "
                   "agree." % (label, why, role), ""]
     lines += ["**Where the deck goes.** The workspace and `logs/requests.jsonl` last one turn. Return the deck with "
-              "the host's file tool (the attachment or 'create' tool): in Microsoft 365 Copilot the file is also "
-              "copied to the person's OneDrive under `Documents/Copilot/Created/`; in Copilot Studio it is the "
-              "attachment on the reply. Name only the delivery you observed, never a folder you did not write to. "
+              "the host's file tool; Microsoft 365 Copilot may also copy it to OneDrive. Name only the delivery you "
+              "observed, never a folder you did not write to. "
               "If a link fails or the person asks for the file again, re-attach the same file; rebuild only for a "
               "change.", "",
-              "**One save per deck.** Copilot exports every file written under the working directory (`/mnt/data`) "
-              "after each code run, and a re-saved deck arrives as another copy (`<deck> 2.pptx`). Build, check, fix "
-              "and render in `%s/` instead, and only when the checker passes copy the final `.pptx` alone into the "
-              "working directory, once; then write nothing more there. The build script and the run record stay in "
-              "`%s/` and are handed over only when the person asks for them." % (SCRATCH, SCRATCH),
+              "**Paths.** `scripts/`, `references/` and `brand-sources/` are in this skill's folder (Copilot: "
+              "`/app/skills/newmont-brand`, read-only), not the working directory: run `python3 <that "
+              "folder>/scripts/<name>.py`.", "",
+              "**One save per deck.** Copilot exports every file written in the working directory (`/mnt/data` or "
+              "`/app/workspace`) after each code run; a re-saved deck arrives as another copy. Build, check, fix and "
+              "render in `%s/`, and only when the checker passes copy the final `.pptx` alone into the working "
+              "directory, once. The build script and run record stay in `%s/`, handed over only on request." % (
+                  SCRATCH, SCRATCH),
               ""]
     return "\n".join(lines)
 
@@ -289,10 +291,19 @@ def main():
         check_limits(members)
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
         with zipfile.ZipFile(a.out + ".partial", "w", zipfile.ZIP_DEFLATED) as z:
-            for n, b in data:
-                z.writestr(n, b)
-            for n, p in files:
-                z.write(p, n)
+            # Every entry is a regular, world-readable file (0644) with its folders listed first: Copilot's
+            # sandbox unpacks as a non-root user and marked a skill "incomplete" when SKILL.md came out 0600
+            # with no file type (zipfile.writestr's default).
+            names = [n for n, _ in data] + [n for n, _ in files]
+            for d in sorted({n.rsplit("/", 1)[0] + "/" for n in names if "/" in n} |
+                            {"/".join(n.split("/")[:k]) + "/" for n in names for k in range(1, n.count("/"))}):
+                info = zipfile.ZipInfo(d, (2026, 1, 1, 0, 0, 0))
+                info.external_attr = (0o40755 << 16) | 0x10
+                z.writestr(info, b"")
+            for n, b in data + [(n, open(p, "rb").read()) for n, p in files]:
+                info = zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0))
+                info.external_attr, info.compress_type = 0o100644 << 16, zipfile.ZIP_DEFLATED
+                z.writestr(info, b)
     if os.path.getsize(z.filename) >= MAX_ZIP:
         raise SystemExit("ERROR: zip is %s, over the 50 MB limit (left at %s)" % (mb(os.path.getsize(z.filename)),
                                                                                     z.filename))
