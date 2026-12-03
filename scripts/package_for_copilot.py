@@ -155,7 +155,7 @@ def sandbox_note(included, missing, derived=()):
                   "agree." % (label, why, role), ""]
     lines += ["**Where the deck goes.** The workspace and `logs/requests.jsonl` last one turn. Return the deck with "
               "the host's file tool; Microsoft 365 Copilot may also copy it to OneDrive. Name only the delivery you "
-              "observed, never a folder you did not write to. "
+              "observed, never a sandbox path (`/app/...`, `/mnt/data`) or a \"Files are in\" line. "
               "If a link fails or the person asks for the file again, re-attach the same file; rebuild only for a "
               "change.", "",
               "**Paths.** `scripts/`, `references/` and `brand-sources/` are in this skill's folder (Copilot: "

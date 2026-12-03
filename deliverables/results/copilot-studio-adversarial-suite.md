@@ -183,3 +183,11 @@ Published on 2 December at 7:48 PM, after the draft with the patterns, the plann
 - **Published** 2 December, 9:46 PM, after `check_unpack.py` returned "unpacked".
 - **Live test in Microsoft 365 Copilot**, regional comms just-go brief: "Used skill: newmont-brand", 9-slide Executive Summary deck attached, every brand check passed, one MEDIUM (sparse story slide, by design), no log message.
 - **Open.** The reply ended "Files are in /app/created:" above the file card: a sandbox path the reply rules say never to name.
+
+## 2 December, late: no sandbox paths in replies
+
+- **Rule.** Studio and Agent Builder Instructions and the packaged `SKILL.md` now forbid sandbox paths (`/app/created`, `/app/workspace`, `/mnt/data`) and a "Files are in" line in replies.
+- **Upload.** The first upload came back as the stub again; `check_unpack.py` caught it and the second upload unpacked.
+- **Preview.** The just-go regional brief attached the deck with no path in the reply.
+- **Published** 2 December, 10:12 PM.
+- **Live test in Microsoft 365 Copilot.** The deck was attached (one file) and the `/app/created` path is gone, but a bare "Files are in:" line with the file name still sits above the file card. It never appears in Preview, so it looks like Microsoft 365 Copilot's own file list, not the agent's text.

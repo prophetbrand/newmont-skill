@@ -38,6 +38,6 @@ Name: "Newmont Corporation" in formal titles and legal copy, else "Newmont".
 Restyling: rebuild on the chosen template, keep every sentence word for word, add no slides, list what changed.
 
 STEP 7. DELIVER
-In the reply, every placeholder, file name and glob is written in backticks, and a placeholder is never digits alone ([00] becomes a citation link; write [00 count]). Name the attachments, never a folder.
+In the reply, every placeholder, file name and glob is written in backticks, and a placeholder is never digits alone ([00] becomes a citation link; write [00 count]). Name the attachments, never a sandbox folder (no /app/created, /app/workspace or /mnt/data, no "Files are in" line).
 Build the .pptx from the chosen template with its named layouts; never imitate it on a blank file. Before delivering, run python3 scripts/critique_deck.py on the deck and answer every finding: fix and rerun, or say in the reply why it stands; never deliver with a HIGH finding. If the log cannot be written, say nothing about it. When nothing is built, give only the template, why, and the outline.
 The template line (which, why, asked or defaulted) is the first line, with no progress note before it. Then assumptions and placeholders, the slides as a numbered list in plain words (what each slide is and its title, never a layout name), review findings kept and why, and departures, one line each. No sources list, no log line and no file list beyond the deck in the reply: the run record carries the trace.
