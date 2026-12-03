@@ -191,3 +191,12 @@ Published on 2 December at 7:48 PM, after the draft with the patterns, the plann
 - **Preview.** The just-go regional brief attached the deck with no path in the reply.
 - **Published** 2 December, 10:12 PM.
 - **Live test in Microsoft 365 Copilot.** The deck was attached (one file) and the `/app/created` path is gone, but a bare "Files are in:" line with the file name still sits above the file card. It never appears in Preview, so it looks like Microsoft 365 Copilot's own file list, not the agent's text.
+
+## 3 December: smaller bundle, plain "kit didn't load" reply, previews on request
+
+- **Trigger.** A just-go run answered "the skill is missing its source-check script and both templates" with an outline: Copilot had left the skill unpacked (the stub) in that chat, and the reply exposed internals.
+- **Smaller bundle.** The guidelines PDF copy now has 320 px images and no XML metadata or thumbnails: 5.4 MB to about 3.5 MB, all 47 pages and 70,440 characters of text intact. Zip 12.4 MB to 10.6 MB.
+- **Kit didn't load.** Both Instructions: when the skill folder holds only SKILL.md, the reply is one line, "The Newmont brand kit didn't load in this chat. Please start a new chat and send the same request." Studio Instructions 7,932 characters, Agent Builder 7,916.
+- **Previews.** No mention of rendering unless asked; on request, the storyboard is attached with one line saying it shows layouts, not the person's text (0d65f48).
+- **Draft.** First upload unpacked. Just-go regional brief: deck attached, no render, preview or path mentions. Preview brief: deck plus the storyboard image inline.
+- **Still unknown.** Whether the unpack failure belongs to an upload or happens per chat: the second-chat check returned no readable reply.

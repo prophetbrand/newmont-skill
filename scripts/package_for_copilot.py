@@ -106,8 +106,10 @@ def strip_picture_originals(src, dst):
     return os.path.getsize(dst)
 
 
-def shrink_pdf(src, dst, max_px=800, quality=60, min_bytes=40_000):
-    """Copy src to dst with images downsampled to JPEG and fonts subset; text and layout are untouched."""
+def shrink_pdf(src, dst, max_px=320, quality=40, min_bytes=5_000):
+    """Copy src to dst with images downsampled to small JPEGs, XML metadata and thumbnails dropped and fonts subset;
+    text and layout are untouched. In Copilot nothing reads the PDF's images (no PDF renderer), and a smaller bundle
+    is less exposed to Copilot leaving the skill unpacked."""
     import io, pymupdf
     from PIL import Image
     d = pymupdf.open(src); done = set()
@@ -125,6 +127,14 @@ def shrink_pdf(src, dst, max_px=800, quality=60, min_bytes=40_000):
                 buf = io.BytesIO(); img.save(buf, "JPEG", quality=quality, optimize=True)
                 if len(buf.getvalue()) < len(raw):
                     page.replace_image(xref, stream=buf.getvalue())
+            except Exception:
+                continue
+    d.del_xml_metadata()
+    for x in range(1, d.xref_length()):  # per-object XMP packets (one per page and image) and page thumbnails
+        for key in ("Metadata", "Thumb"):
+            try:
+                if d.xref_get_key(x, key)[0] != "null":
+                    d.xref_set_key(x, key, "null")
             except Exception:
                 continue
     d.subset_fonts()
