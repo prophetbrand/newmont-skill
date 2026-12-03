@@ -114,10 +114,16 @@ def critique(path):
             elif sh.has_text_frame and kind not in ("TITLE", "CENTER_TITLE"):
                 text = sh.text_frame.text.strip()
                 if text:
-                    size = _run_size(sh, li.get("size") or 12)
-                    lines = _lines(text, w - 10, size)
-                    need = lines * size * LINE_H
-                    if need > h * 1.05:
+                    base = li.get("size") or 14  # unset sizes inherit the masters' 14 pt body, 12 pt from level 3
+                    size, lines, need = base, 0, 0.0
+                    for p in sh.text_frame.paragraphs:  # paragraph by paragraph: sizes and bullet indents differ
+                        if not p.text.strip():
+                            continue
+                        ps = next((r.font.size.pt for r in p.runs if r.font.size), 12 if p.level >= 3 else base)
+                        pl = _lines(p.text, w - (30 if p.level >= 2 else 10), ps)  # bullets indent their text
+                        lines, need, size = lines + pl, need + pl * ps * LINE_H + 5, max(size, ps)
+                    need -= 5
+                    if need > h:
                         add("HIGH", "text in '%s' needs about %d lines (%d pt) in a %d pt box" % (
                             sh.name, lines, need, h),
                             "shorten it or split it onto a second slide of the same layout; never shrink the type")
@@ -146,13 +152,22 @@ def critique(path):
             if top < BOTTOM_PT and top + used_h > TOP_PT:
                 covered += w * max(0.0, min(top + used_h, BOTTOM_PT) - max(top, TOP_PT))
         content_types = {"BODY", "OBJECT", "TABLE", "CHART", "PICTURE"}
-        framing = re.search(r"cover|thank you|divider|q&a|statement|agenda|purpose|panels|column", lay, re.I)
+        framing = re.search(r"cover|thank you|divider|q&a|statement|agenda|purpose|panels|column", lay, re.I) or \
+            any(sh.name.startswith("pattern:") for sh in slide.shapes)  # kit patterns set their own whitespace
         if any(i.get("type") in content_types for i in info.values()) and not framing:
             ratio = covered / (960 * (BOTTOM_PT - TOP_PT))
             if ratio < 0.35:
                 add("MEDIUM", "sparse slide: about %d%% of the content area is used" % (100 * ratio),
                     "give the content room (bigger table type, the layout's other panels) or merge this slide "
                     "with its neighbour on one layout; a half-empty slide reads as unfinished")
+        src_idx = {i for i, v in info.items() if str(v.get("name", "")).startswith("Source")} or ({16} & set(info))
+        src_ph = bool(src_idx)  # the layout's own source line (idx 16 on most layouts, 17 or 18 on some)
+        has_src = any(_ph_idx(sh) in src_idx and sh.has_text_frame and sh.text_frame.text.strip() for sh in slide.shapes)
+        slide_text = " ".join(sh.text_frame.text for sh in slide.shapes if sh.has_text_frame and _ph_idx(sh) not in {0} | src_idx) + \
+            " ".join(c.text for sh in slide.shapes if sh.has_table for r in sh.table.rows for c in r.cells)
+        if src_ph and not has_src and re.search(r"[$€£]\s?\d|\d\s?%|\d\s?(koz|Moz|Mt|B|M)\b", slide_text) \
+                and not re.search(r"\[[^\]]*\d", slide_text) and not re.search(r"cover|thank you|agenda", lay, re.I):
+            add("MEDIUM", "figures with no source line", "fill the layout's 6 pt source line (source=) with where the figures come from")
         for idx, i in info.items():
             if idx not in filled_idx and i.get("type") in ("BODY", "OBJECT") and i.get("size") in (14, 10) \
                     and (i.get("width") or 0) >= 300 and i["top"] < 200:

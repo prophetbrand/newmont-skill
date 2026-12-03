@@ -55,7 +55,7 @@ python3 scripts/brand_sources.py          # prints role, version and file for al
 - **If a source is missing, will not open, or matches more than one file, the script exits 2 with the role, the glob and the folder.** Stop, show the person that message, and build nothing. Never fall back to the values in `references/` or in this file: they are digests, not the approved files. The one exception is an explicit Word, Excel or email request, which needs only the guidelines PDF; say which file was absent.
 - The templates are read live. The guidelines' values (palette, chart series order, fonts, axis sizes) are digested into `brand-values.json`, stamped with the PDF edition; when the PDF in the folder is another edition, `brand_sources.py` and the kit warn and the log carries `values_stale: true`: tell the person, build on the template, name the re-digest as the follow-up. Never edit `brand-values.json` from memory.
 - Where the guidelines and a template disagree (bright blue `#0091DA` against the templates' `#12A6E6`; Montserrat against Open Sans only), **the template governs a deck**; the guidelines govern what the template does not set (charts, photography, contrast pairs, legal name, boilerplate, non-PowerPoint formats). Say so if asked why a colour differs from the PDF.
-- If the log cannot be written (a read-only host), say nothing about it: the run record beside the deck is the record there.
+- If the log cannot be written, say nothing about it: the run record is the record.
 
 ## Phase 3: template routing
 
@@ -84,9 +84,9 @@ The template reproduces whatever it is given, including guesses. Most bad output
 
 | Input | Why it blocks | If the person cannot supply it |
 |---|---|---|
-| **The content**: the actual points, figures, data, or a source document | A Newmont deck is read as fact. Never invent statistics, results, names or dates. | Offer to build the structure with bracketed placeholders and list every placeholder in the reply. A placeholder shows its format, `[0,000 koz]`, `[+0.0%]`, `[$0.0B]`, `[DD Month YYYY]`, never a bare `[0]`. Brackets the person wrote themselves ("From: [Your name]") are placeholders they intend; keep them as given and do not ask about them. |
+| **The content**: the actual points, figures, data, or a source document | A Newmont deck is read as fact. Never invent statistics, results, names or dates. | Offer the structure with bracketed placeholders that show their format (`[0,000 koz]`, `[$0.0B]`, never `[0]`), listed in the reply. Brackets the person wrote themselves ("From: [Your name]") are placeholders they intend; keep them as given and do not ask about them. |
 | **The template**, when the router asks | The two templates have different layouts. | Default to Executive Summary and say so. |
-| **Deck name and date** | Footer of every slide; date under the cover title. | Propose one from the subject ("Newmont – Q3 2026 Safety Performance", the current month) and mark it a proposal. |
+| **Deck name and date** | Footer of every slide; date under the cover title. | Propose one from the subject and the current month; mark it a proposal. |
 
 **Decide and state.** Use the default, name it at the top of the reply, do not ask.
 
@@ -110,7 +110,7 @@ Required: read this section in `references/skill-layouts-and-brand-rules.md` (mo
 
 ## Building with the kit
 
-`scripts/newmont_deck.py` opens the routed template, removes its sample slides, and adds slides by layout name, filling placeholders by role. Import it from `scripts` (add it to `sys.path`); do not copy or edit it.
+**Plan first**: read `references/slide-patterns.md`, choose each slide's layout or pattern from its content and write `plan.json` with the reason, run `python3 scripts/plan_deck.py plan.json`, fix every ERROR, then build. `scripts/newmont_deck.py` opens the routed template and adds slides by layout name, filling placeholders by role; import it from `scripts`, never copy or edit it.
 
 | Call | Does |
 |---|---|
@@ -119,6 +119,7 @@ Required: read this section in `references/skill-layouts-and-brand-rules.md` (mo
 | `d.add(layout_name, **fills)` | adds one slide; text is a string (paragraphs on `\n`), a list of strings, `(text, level)` bullets or `[(text, bold, italic), …]` runs; `picN` takes a file path or `None` (a wrong path raises); `chartN` a dict `{"type", "categories", "series"}` or `None`; `tableN` or a content role a dict `{"header", "rows"}` (optional `title`, a spanning first row) (type 8 to 12 pt and row height grow with the box; `size` overrides within 8 to 12) or a KPI tile `{"metric", "sub", "value", "unit", "note"}`, or `None`; `None` draws a "PHOTO/CHART/TABLE: replace" box; unfilled placeholders are removed. Put a chart in a `chartN` role and a table in a `tableN` or content role; a chart in a table placeholder (or the reverse) becomes an unlinked frame the checker counts as free-form |
 | `d.free_slide(title)` | a `Title Only` slide for the rare case no layout fits; draw on it with the module functions `text`, `rect`, `picture` (`from newmont_deck import text, rect, picture`) |
 | `d.save(path)` | writes the deck, the run record `<path>.run.json`, and the request log line |
+| `d.pattern(kind, title, source=None, **spec)` | `stat_columns`, `ranked_bars` or `matrix` on `Title Only` (`references/slide-patterns.md`) |
 | `d.storyboard(path)` | a PNG of the slides as captioned layout thumbnails, attached with the deck; `scripts/storyboard.py` does the same for a proposed outline |
 
 ```python

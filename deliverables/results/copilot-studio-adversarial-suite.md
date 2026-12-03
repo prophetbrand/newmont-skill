@@ -133,3 +133,32 @@ The sandbox cannot render a deck, so previews come from the templates themselves
 
 Speaker notes and slide comments are never added unless asked (a Teams reviewer's deck had notes the agent chose to write; the kit itself writes none). Dean's earnings-recap brief is a new eval case, `earnings-recap-town-hall`, run in the 2 December brand pass.
 
+## Jacky's feedback re-checked against the reviewed deck, 2 December
+
+The deck the November feedback was written against (`newmont-country-strategy-stakeholders.pdf`, 16 slides, kept in `screen-use-run/country-strategy-rebuild/`) was not built on the template by our kit. Measured from the PDF: the cover date is 6.8 pt; "Source" lines are 9.8 pt text boxes mid-slide rather than the 6 pt placeholder; bullets are Arial "•" characters in navy (50 Arial spans in an Open Sans deck); the tables have no navy header row; slides 2 and 14 are navy content slides and 3 and 8 are block dividers; slide 15 is a Sources page; on slide 10 text runs to 930 pt, under the logo. So the feedback was valid for that deck, and the earlier answer that several points were "not supported by the template" described the kit's output, not that deck.
+
+The same content was rebuilt with the kit (`evals/country-strategy-rebuild/`, 14 slides on Executive Summary) and each point measured on the result:
+
+| Point | Rebuilt deck |
+|---|---|
+| Cover subtitle 10 pt | inherits 10 pt from the layout, no size set |
+| Guides | 136 guides on the masters and layouts, as in the template |
+| Table header and banding | 3 tables, navy header, white and `#F5F6F6` rows |
+| Source 6 pt at the bottom | the layout's 6 pt source placeholder on every slide with figures |
+| Newmont masters | Newmont Exec Summary PPT, Always Safe, Everyday |
+| No dark slides | none; cover and close carry the template's photography |
+| Slide 2 spacing | `Agenda`: PURPOSE label, one 32 pt statement, numbered contents |
+| Table title inside the table | spanning navy first row on each table |
+| Real graphs | two native bar charts |
+| Logo clearance | nothing right of 772 pt above 95 pt |
+| Bullets | the master's bright-blue squares, from the template's own levels |
+| No sources page | none |
+| Variety | 7 layouts plus 3 patterns across 14 slides |
+| Purpose first, no "and" | slide 2, "Show where Newmont's strategy depends on its host-country relationships." |
+
+An independent adversarial review of the first rebuild found that the kit wrote points at a level with no bullet (so no squares at all), matrix labels crossing the midlines, pattern columns off the template's column guides, missing source lines, and small bright-blue labels; all were fixed (the kit now reads each placeholder's levels from the layout and master and maps heads, body lines and points onto them; typed bullet characters are stripped and fail the checker; matrix labels avoid the midlines and wrap; pattern columns are read from the template's own column layouts; a critic rule flags figures with no source line; labels are 12 pt).
+
+## Slide patterns and a planning gate, 2 December
+
+The reviewed deck's ranked-bar, stat-column and stakeholder-map slides were the ones the team liked. They are now kit patterns (`scripts/patterns.py`, `Deck.pattern`) drawn on each template's `Title Only` layout inside the layouts' content box and column grid, native charts for the bars, theme fonts and palette colours, all checked by `check_deck.py`. Before building, the agent must write `plan.json` (each slide's content, the layout or pattern, and why) and pass `scripts/plan_deck.py`, which enforces the structure rules (cover, Agenda, close; no dividers, dark slides or sources slide unless asked; variety; fit of figures to layouts). `references/slide-patterns.md` is the decision guide the agent reads first. Section dividers are no longer generated unless asked. The model menu in Copilot Studio offers model choice only (Claude Opus 5.5 is selected); there is no reasoning-effort setting, so the depth comes from the planning step.
+

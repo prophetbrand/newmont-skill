@@ -186,6 +186,18 @@
   "Title Only": {
    "file": "title-only.jpg",
    "source": "sample 30"
+  },
+  "pattern:stat_columns": {
+   "file": "pattern-stat-columns.jpg",
+   "source": "kit pattern"
+  },
+  "pattern:ranked_bars": {
+   "file": "pattern-ranked-bars.jpg",
+   "source": "kit pattern"
+  },
+  "pattern:matrix": {
+   "file": "pattern-matrix.jpg",
+   "source": "kit pattern"
   }
  }
 }

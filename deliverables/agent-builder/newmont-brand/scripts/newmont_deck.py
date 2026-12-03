@@ -44,6 +44,7 @@ CHART_TYPES = {"bar": XL_CHART_TYPE.BAR_CLUSTERED, "column": XL_CHART_TYPE.COLUM
                "line": XL_CHART_TYPE.LINE, "pie": XL_CHART_TYPE.PIE}
 AXIS_PT, AXIS_RULE_PT = VALUES["chart_axis_label_pt"], VALUES["chart_axis_rule_pt"]  # 6 pt print minimum is unreadable on screen
 FURNITURE = {"DATE": "date", "FOOTER": "footer", "SLIDE_NUMBER": "number"}
+BULLET_GLYPH = re.compile(r"^\s*[•●▪■◦‣∙·]\s*|^\s*[-–]\s+")  # typed bullets: the master draws them
 PANEL_LAYOUTS = re.compile(r"Column|Panels|Comparison|Highlights|Quarterly Performance|Work Underway")
 EVERYDAY = "everyday:"
 SLIDENUM = ('<a:p xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:fld type="slidenum" '
@@ -154,7 +155,7 @@ class Deck:
         for m in masters[1:]:
             if "everyday" in catalog_layouts.theme_info(m)["theme"].lower():
                 self.layouts.update({EVERYDAY + l.name: l for l in m.slide_layouts})
-        self.used, self.free, self.captions = [], set(), []
+        self.used, self.free, self.captions, self.patterns = [], set(), [], {}
 
     def _delete_samples(self):
         strip_sample_slides(self.prs)
@@ -202,7 +203,8 @@ class Deck:
         same picture `scripts/storyboard.py` makes for a proposed outline before the build. Attach it with the deck."""
         import storyboard
         caps = captions or self.captions
-        return storyboard.storyboard(self.template, list(zip(self.used, caps)), path)
+        names = ["pattern:" + self.patterns[n] if n in self.patterns else name for n, name in enumerate(self.used, 1)]
+        return storyboard.storyboard(self.template, list(zip(names, caps)), path)
 
     def _furniture(self, slide, layout, targets):
         """python-pptx does not clone DATE/FOOTER/SLIDE_NUMBER; copy them from the layout and fill them."""
@@ -221,6 +223,21 @@ class Deck:
             if default and ph.placeholder_format.idx not in targets:
                 targets[ph.placeholder_format.idx] = default
 
+    def pattern(self, kind, title, source=None, **spec):
+        """A pattern slide (scripts/patterns.py: stat_columns, ranked_bars, matrix) on the template's Title Only
+        layout: the master gives the title, footer, date, number and 6 pt source line; the kit draws the body
+        inside the layouts' content box. Logged as `pattern:<kind>`; the checker accepts its `pattern:` shapes."""
+        import patterns
+        if kind not in patterns.DRAW:
+            raise ValueError("Unknown pattern %r; choose one of %s" % (kind, ", ".join(patterns.KINDS)))
+        fills = {"title": title}
+        if source:
+            fills["16"] = source
+        slide = self.add("Title Only", **fills)
+        patterns.DRAW[kind](slide, **spec)
+        self.patterns[len(self.used)] = kind
+        return slide
+
     def free_slide(self, title=None):
         slide = self.add("Title Only", **({"title": title} if title else {}))
         self.free.add(len(self.used))
@@ -231,7 +248,8 @@ class Deck:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         self.prs.save(path)
         pngs = {"render": render_pages(path)} if render else {}
-        used = [("free-form:" if n in self.free else "") + name for n, name in enumerate(self.used, 1)]
+        used = [("free-form:" if n in self.free else "pattern:%s " % self.patterns[n] if n in self.patterns else "") + name
+                for n, name in enumerate(self.used, 1)]
         cross = [u for u in used if u.startswith(EVERYDAY)]
         notes = ["%d free-form slide%s" % (len(self.free), "" if len(self.free) == 1 else "s")]
         if cross:
@@ -300,7 +318,10 @@ def _fill(slide, ph, value, size, head_first=False):
     elif kind in ("CHART", "TABLE"):
         raise ValueError("Placeholder idx %d is %s: pass a chart or table dict" % (ph.placeholder_format.idx, kind))
     else:
-        _set_text(ph.text_frame, value, size, head_first=head_first)
+        listy = isinstance(value, (list, tuple)) or (isinstance(value, str) and "\n" in value)
+        content = kind in ("BODY", "OBJECT") and ph.placeholder_format.idx not in (16, 17)
+        _set_text(ph.text_frame, value, size, head_first=head_first,
+                  levels=_level_map(slide, ph) if listy and content else None)  # lists only; titles, leads, footers keep their own style
 
 
 def _replace_box(slide, ph, label):
@@ -312,25 +333,75 @@ def _replace_box(slide, ph, label):
     return s
 
 
-def _set_text(tf, value, size=None, bold=False, color=None, head_first=False):
+def _level_map(slide, ph):
+    """Where this placeholder's head, body, bullet and sub-bullet text sit, read from the template: each outline
+    level's style comes from the layout placeholder's own list style, else the master's body style. The head is the
+    first bold level without a bullet, the body the first plain level without a bullet, the bullets the levels with
+    a bullet character (the masters' bright-blue squares). Returns None for placeholders the kit leaves alone."""
+    A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+    try:
+        base = ph._base_placeholder
+    except Exception:
+        base = None
+    master = slide.slide_layout.slide_master._element.find(".//" + P + "bodyStyle")
+    styles = []
+    for k in range(1, 6):
+        e = base._element.find(".//" + A + "lstStyle/" + A + "lvl%dpPr" % k) if base is not None else None
+        m = master.find(A + "lvl%dpPr" % k) if master is not None else None
+        styles.append((e, m))
+
+    def look(k, tag):
+        for e in styles[k]:
+            if e is not None:
+                hit = e.find(".//" + A + tag) if tag.startswith("bu") else e.find(A + "defRPr")
+                if hit is not None:
+                    return hit
+        return None
+    info = []
+    for k in range(5):
+        bu = next((x for x in (look(k, "buChar"), look(k, "buNone"), look(k, "buAutoNum")) if x is not None), None)
+        bullet = bu is not None and bu.tag == A + "buChar"
+        rpr = look(k, "defRPr")
+        info.append((bullet, rpr is not None and rpr.get("b") == "1"))
+    head = next((k for k, (bu, b) in enumerate(info) if b and not bu), 0)
+    body = next((k for k, (bu, b) in enumerate(info) if not b and not bu), 0)
+    bullets = [k for k, (bu, b) in enumerate(info) if bu]
+    return {"head": head, "body": body, "bullet": bullets[0] if bullets else body,
+            "sub": bullets[1] if len(bullets) > 1 else (bullets[0] if bullets else body)}
+
+
+def _set_text(tf, value, size=None, bold=False, color=None, head_first=False, levels=None):
     """Paragraphs from a string (split on newlines) or a list of strings, (text, level) bullets or run lists.
     With head_first, a panel column given as a (text, 0) head followed by plain strings gets a bold head and plain
     body paragraphs (the templates' panels set their heading in weight, not size)."""
     items = value.split("\n") if isinstance(value, str) else list(value)
-    head = head_first and len(items) > 1  # a panel column: first paragraph is the head, the rest body
+    head = head_first and len(items) > 1  # a panel column: heads bold in the layout's colour, the rest body
+    marked = [isinstance(i, tuple) and len(i) == 2 and i[1] == 0 for i in items]
+    is_head = marked if head and any(marked) else [head and n == 0 for n in range(len(items))]
     tf.text = ""
     for n, item in enumerate(items):
         p = tf.paragraphs[0] if n == 0 else tf.add_paragraph()
         runs, p.level = item if isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], int) else (item, 0)
-        if isinstance(runs, str):  # plain text: bold only for a head; a panel body is set regular explicitly, since
-            runs = [(runs, True if (bold or (head and n == 0)) else (False if head else None), False)]  # the layout's
-        for text_, b, i in runs:  # level-0 style is bold. Run lists keep the weights they state.
+        if levels:  # the person's structure mapped onto the template's own levels: (text, 0) head, plain line body,
+            api = item[1] if isinstance(item, tuple) and len(item) == 2 and isinstance(item[1], int) else None
+            p.level = {0: levels["head"], 1: levels["bullet"]}.get(api, levels["sub"] if api else levels["body"])  # (text, 1) point, (text, 2) sub-point
+        if head and is_head[n] and n:
+            p.space_before = Pt(8)  # a head opens its group: air above it, none below
+        body = head and not is_head[n] and p.level == 0  # level-0 body text in a panel: regular navy, explicitly,
+        if isinstance(runs, str):                        # since the layouts' level-0 style is bold bright blue
+            runs = [(BULLET_GLYPH.sub("", runs), True if (bold or is_head[n]) else (False if head else None), False)]
+        elif runs:  # a typed bullet glyph would sit beside the master's own square bullet
+            runs = [(BULLET_GLYPH.sub("", runs[0][0]),) + tuple(runs[0][1:])] + list(runs[1:])
+        for text_, b, i in runs:  # run lists keep the weights they state
             r = p.add_run()
             r.text, r.font.bold, r.font.italic = text_, (None if b is None else b) if head else (b or None), i or None
             if size:
                 r.font.size = Pt(size)
             if color:
                 r.font.color.rgb = _rgb(color)
+            elif body:
+                r.font.color.rgb = _rgb(NAVY)
 
 
 def _adopt(frame, ph, link=True):
@@ -455,7 +526,7 @@ def _table(slide, ph, spec, kind):
                       color="FFFFFF" if head or groups[r] else NAVY)
             if not str(val).strip():  # an empty cell keeps the table's line height (else PowerPoint uses 18 pt)
                 cell.text_frame.paragraphs[0]._p.get_or_add_endParaRPr().set("sz", str(int(size * 100)))
-            centred = c > 0 and (head or figures[c])
+            centred = c > 0 and figures[c]  # a header sits over its column: centred over figures, left over text
             for p in cell.text_frame.paragraphs:
                 p.alignment = PP_ALIGN.CENTER if centred else PP_ALIGN.LEFT
 

@@ -59,7 +59,8 @@ def main():
         if cur == last and not b and not thinking: stable += 1
         else: stable = 0
         last = cur
-        if stable >= 4: break  # a minute of unchanged text with no Thinking state: the reply is complete
+        done = re.search(r"\.pptx|\.docx|\.html|Before I build|Reply with the answers", cur[-4000:]) is not None
+        if (done and stable >= 3) or stable >= 12: break  # a finished reply names its file or asks; else wait 3 minutes of quiet
     el = time.time() - t0
     (out / 'transcript.txt').write_text(last)
     pw('shot', str(out / 'final.png'))

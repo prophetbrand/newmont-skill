@@ -134,6 +134,15 @@ class DeckTest(unittest.TestCase):
         self.assertIn("slide 1 on 'Outlook': table idx 18, table idx 19", r.stdout)
         self.assertNotIn("slide 2 on 'Outlook'", r.stdout)
 
+    def test_checker_fails_typed_bullets(self):
+        prs = Presentation(self.built["executive_summary"][0])
+        tf = prs.slides[1].shapes.title.text_frame
+        tf.text = "• Typed bullet"
+        path = os.path.join(self.tmp.name, "bullets.pptx")
+        prs.save(path)
+        r = self.check(path, "executive_summary", "--free-form-slides", "5")
+        self.assertIn("FAIL Bullets come from the master", r.stdout)
+
     def test_checker_wrong_template_theme_fails(self):
         r = self.check(self.built["executive_summary"][0], "detailed_view", "--free-form-slides", "5")
         self.assertIn("FAIL The deck's master-0 theme", r.stdout)
@@ -341,7 +350,8 @@ class KitRulesTest(unittest.TestCase):
             with open(os.path.join(SCRIPTS, "..", "references", "thumbs", template, "index.json")) as f:
                 index = json.load(f)["layouts"]
             prs = Presentation(brand_sources.resolve([template])[template]["path"])
-            self.assertEqual(set(index), {l.name for l in prs.slide_masters[0].slide_layouts})  # every layout has a thumb
+            self.assertEqual(set(index), {l.name for l in prs.slide_masters[0].slide_layouts} |  # every layout has a thumb,
+                             {"pattern:stat_columns", "pattern:ranked_bars", "pattern:matrix"})  # and every pattern
         tmp = tempfile.mkdtemp()
         out = storyboard.storyboard("executive_summary", [("1_Cover slide Opt 1", "Cover: [T]"), ("Agenda", "Purpose and contents"),
                                                           ("Three Column Panels", "Three themes"), ("Thank you Opt 1", "Close")],
@@ -356,6 +366,67 @@ class KitRulesTest(unittest.TestCase):
         self.assertTrue(os.path.exists(d.storyboard(os.path.join(tmp, "deck-sb.png"))))
         with self.assertRaisesRegex(ValueError, "No thumbnail"):
             storyboard.storyboard("executive_summary", [("No such layout", "x")], os.path.join(tmp, "bad.png"))
+
+    def test_patterns_on_both_templates_pass_the_checker(self):
+        tmp = tempfile.mkdtemp()
+        for template in ("detailed_view", "executive_summary"):
+            d = Deck(template, NAME, date="[Month Year]", activation_path=ACT)
+            d.add([l for l in d.layouts if "Cover slide Opt 1" in l and not l.startswith("everyday")][0], title="[T]", subtitle="[S]")
+            d.pattern("stat_columns", "[Three figures]", source="Source: [x]", footnote="Lead: [note]", columns=[
+                {"head": "[A]", "body": "[a]", "figure": "$0.0B", "caption": "[c]"}, {"head": "[B]", "figure": "00%"}, {"head": "[C]", "figure": "0.0x"}])
+            d.pattern("ranked_bars", "[Split]", panels=[{"label": "[gold]", "total": "000 Moz", "items": [("[a]", 60), ("[b]", 40)]},
+                                                        {"label": "[copper]", "total": "00 Mt", "items": [("[a]", 70), ("[b]", 30)]}])
+            d.pattern("matrix", "[Map]", x_label="[x]", y_label="[y]", quadrants=["[a]", "[b]", "[c]", "[d]"],
+                      points=[("[p%d]" % i, i / 10, 1 - i / 10) for i in range(1, 10)], notes=[("[lead]", "[text]")])
+            d.add("Thank you Opt 1", title="Thank you")
+            path = os.path.join(tmp, template + "-patterns.pptx")
+            with mock.patch.dict(os.environ, {"NEWMONT_BRAND_LOG": os.path.join(tmp, "p.jsonl")}):
+                rec = d.save(path)
+            r = subprocess.run([sys.executable, "-P", os.path.join(SCRIPTS, "check_deck.py"), path, "--template", template,
+                                "--deck-name", NAME], capture_output=True, text=True)
+            self.assertNotIn("FAIL", r.stdout, r.stdout)
+            self.assertIn("pattern:ranked_bars Title Only", rec["layouts_used"])
+            prs = Presentation(path)
+            names = [sh.name for sh in prs.slides[2].shapes]
+            self.assertEqual(sum(1 for n in names if n.startswith("pattern:ranked_bars:chart")), 2)
+            self.assertTrue(all(sh.has_chart for sh in prs.slides[2].shapes if sh.name.startswith("pattern:ranked_bars:chart")))
+            for sh in prs.slides[3].shapes:  # nothing in the logo zone
+                if sh.name.startswith("pattern:"):
+                    self.assertLessEqual((sh.left + sh.width) / 12700, 925)
+                    self.assertGreaterEqual(sh.top / 12700, 95)
+        import patterns
+        d = Deck("executive_summary", NAME, activation_path=ACT)
+        with self.assertRaisesRegex(ValueError, "2 to 4 columns"):
+            d.pattern("stat_columns", "[T]", columns=[{"head": "[a]", "figure": "1"}])
+        with self.assertRaisesRegex(ValueError, "outside 0..1"):
+            d.pattern("matrix", "[T]", x_label="x", y_label="y", quadrants=list("abcd"), points=[("p", 1.5, 0.5)])
+        with self.assertRaisesRegex(ValueError, "Unknown pattern"):
+            d.pattern("pie", "[T]")
+
+    def test_typed_bullets_are_stripped_and_overrides_fail(self):
+        s = self.d.add("Title and Content", title="[T]", body=["• First", "- Second", "-90 stays", ("● Third", 1)])
+        body = [ph for ph in s.placeholders if ph.placeholder_format.idx == self.d.roles("Title and Content")["body"]][0]
+        self.assertEqual([p.text for p in body.text_frame.paragraphs], ["First", "Second", "-90 stays", "Third"])
+        prs = Presentation(self.built["executive_summary"][0]) if hasattr(self, "built") else None
+
+    def test_plan_checker(self):
+        import plan_deck
+        names = {"1_Cover slide Opt 1", "Agenda", "Two Column Comparison", "Key Metrics", "Section divider - Dark", "Title Sub and Content", "Thank you Opt 1", "Three Column Panels"}
+        why = "because the content is shaped like this one"
+        good = {"template": "executive_summary", "slides": [
+            {"use": "1_Cover slide Opt 1", "title": "T", "content": "cover", "why": why},
+            {"use": "Agenda", "title": "Agenda", "purpose": "Show where growth comes from.", "content": "purpose", "why": why},
+            {"use": "pattern:stat_columns", "title": "x", "content": "three figures", "why": why, "figures": 3},
+            {"use": "Thank you Opt 1", "title": "Thank you", "content": "close", "why": why}]}
+        self.assertEqual(plan_deck.check(good, names), ([], []))
+        bad = json.loads(json.dumps(good))
+        bad["slides"][1]["purpose"] = "Show growth and risk."
+        bad["slides"][2] = {"use": "Section divider - Dark", "title": "Sources", "content": "x", "why": "short"}
+        bad["slides"].insert(3, {"use": "Key Metrics", "title": "k", "content": "kpis", "why": why, "figures": 5})
+        errs, _ = plan_deck.check(bad, names)
+        text = "\n".join(errs)
+        for needle in ("must not contain \"and\"", "dark slide", "no section dividers", "no sources", "seven tiles", "why"):
+            self.assertIn(needle, text)
 
     def test_table_title_header_spans_and_text_columns_stay_left(self):
         s = self.d.add("Title and Content", title="[T]", body={

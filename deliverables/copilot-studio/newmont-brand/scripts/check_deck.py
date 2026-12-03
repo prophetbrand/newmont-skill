@@ -4,8 +4,8 @@ Usage: python check_deck.py deck.pptx --template detailed_view|executive_summary
          [--free-form-slides 3,7] [--expect-slides 6] [--required-text brief.txt] [--out results.json]
 Rules: opens; 960x540; master-0 theme name equals the chosen template's; layouts from the chosen template's master 0
 (Everyday-master layouts pass but are flagged); no free shapes (slide-level shapes that are not placeholders or
-placeholder-linked frames) on any slide unless listed in --free-form-slides ("PHOTO/CHART/TABLE: replace" boxes are
-reported, not failed); no empty placeholders; explicit fonts from brand-values.json (inherited theme fonts are fine);
+placeholder-linked frames) on any slide unless listed in --free-form-slides; kit pattern shapes named `pattern:` on a Title Only slide pass ("PHOTO/CHART/TABLE: replace" boxes are
+reported, not failed); no empty placeholders; no typed bullets or bullet overrides; explicit fonts from brand-values.json (inherited theme fonts are fine);
 explicit RGB colours on slide-level shapes, text and charts in the brand-values.json palette or its template-neutral
 greys (colours inside the layouts are the template's and are not checked); flat shapes; footer = deck name;
 slide-number field wherever the layout has a SLIDE_NUMBER placeholder; no "Click to add" or "Lorem ipsum" text;
@@ -145,7 +145,9 @@ def main():
     free_ok = {int(x) for x in re.findall(r"\d+", a.free_form_slides)}
     bad, boxes = [], []
     for i, s in enumerate(pslides, 1):  # is_placeholder is also true for frames linked to a placeholder (<p:ph>)
-        free = [sh for sh in s.shapes if not sh.is_placeholder and i not in free_ok]
+        pattern_ok = s.slide_layout.name == "Title Only"  # kit-drawn pattern shapes sit on Title Only
+        free = [sh for sh in s.shapes if not sh.is_placeholder and i not in free_ok
+                and not (pattern_ok and sh.name.startswith("pattern:"))]
         boxes += ["slide %d '%s'" % (i, sh.name) for sh in free if sh.name in REPLACE_BOXES]
         names = [sh.name for sh in free if sh.name not in REPLACE_BOXES]
         if names:
@@ -170,6 +172,17 @@ def main():
                 "%s idx %d" % (want[m].lower(), m) for m in missing)))
     add("Every table, chart and picture placeholder of each layout is filled (or passed as None for a replace box)",
         not bad, ("empty panels, fill them or pick a layout with fewer: " + ev(bad)) if bad else "all panels filled")
+
+    bad = []
+    for i, s in enumerate(pslides, 1):  # bullets come from the master (bright-blue squares), never typed or overridden
+        x = s._element
+        if x.xpath(".//a:buChar") or x.xpath(".//a:buAutoNum"):
+            bad.append("slide %d: a bullet override (buChar/buAutoNum)" % i)
+        for p_ in x.xpath(".//a:p"):
+            first = "".join(p_.xpath("./a:r/a:t/text()"))[:2]
+            if first[:1] in "•●▪■◦‣∙·" and first.strip():
+                bad.append("slide %d: a typed bullet %r" % (i, first[:1])); break
+    add("Bullets come from the master: no typed bullet characters or bullet overrides", not bad, ev(bad) or "none")
 
     bad = ["slide %d: %r" % (i, t[:60]) for i, s in enumerate(pslides, 1)
            for t in s._element.xpath(".//a:t/text()") if PLACEHOLDER_TEXT.search(t)]

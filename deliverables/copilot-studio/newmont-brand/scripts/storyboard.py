@@ -3,6 +3,7 @@
 tile per slide, numbered, with the slide's plain-words description and title under it. Attach it to the question
 reply beside the outline so the person sees the shape of each slide before answering, and to the delivery reply.
 Usage: python3 scripts/storyboard.py <detailed_view|executive_summary> <out.png> "<Layout name>|<what it is: title>" ...
+       python3 scripts/storyboard.py --plan plan.json <out.png>   (pattern slides use pattern:<kind>)
 From the kit: d.storyboard(path) after the slides are added. Needs Pillow only."""
 import json, os, sys, textwrap
 
@@ -63,6 +64,11 @@ def storyboard(template, items, out):
 
 
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "--plan":  # storyboard.py --plan plan.json out.png
+        plan = json.load(open(sys.argv[2], encoding="utf-8"))
+        items = [(s["use"], ("%s: %s" % (s.get("content", ""), s.get("title", ""))).strip(": ")) for s in plan["slides"]]
+        print(storyboard(plan["template"], items, sys.argv[3]))
+        return
     if len(sys.argv) < 4:
         raise SystemExit(__doc__)
     template, out = sys.argv[1], sys.argv[2]

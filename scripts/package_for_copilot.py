@@ -14,9 +14,9 @@ import brand_sources
 
 MAX_FILE, MAX_ZIP, MAX_CHARS, MAX_DESC = 25_000_000, 50_000_000, 20_000, 1_000
 SCRIPTS = ["brand_sources.py", "route_template.py", "brand_log.py", "catalog_layouts.py", "inspect_pptx.py",
-           "newmont_deck.py", "check_deck.py", "critique_deck.py", "storyboard.py"]
+           "newmont_deck.py", "check_deck.py", "critique_deck.py", "storyboard.py", "patterns.py", "plan_deck.py"]
 REFERENCES = ["layouts-executive-summary.md", "layouts-detailed-view.md", "brand-guidelines-2025-10.md", "template-sample-slides.md",
-              "template-conventions.md"]
+              "template-conventions.md", "slide-patterns.md"]
 KEEP = ["Phase 1", "Phase 2", "Phase 3", "Before you build", "Choosing layouts", "Brand rules the template does not "
         "enforce", "Building with the kit", "Checking before delivering", "Reply format", "Restyling an existing deck",
         "Other formats"]

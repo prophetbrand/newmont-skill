@@ -206,6 +206,18 @@
   "Thank you Opt 5": {
    "file": "thank-you-opt-5.jpg",
    "source": "sample 79"
+  },
+  "pattern:stat_columns": {
+   "file": "pattern-stat-columns.jpg",
+   "source": "kit pattern"
+  },
+  "pattern:ranked_bars": {
+   "file": "pattern-ranked-bars.jpg",
+   "source": "kit pattern"
+  },
+  "pattern:matrix": {
+   "file": "pattern-matrix.jpg",
+   "source": "kit pattern"
   }
  }
 }
