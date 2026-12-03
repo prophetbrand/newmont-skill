@@ -26,6 +26,26 @@ class LogTest(unittest.TestCase):
         with open(self.log) as f:
             return [json.loads(l) for l in f]
 
+    def test_read_only_skill_folder_logs_to_fallback(self):
+        """Copilot unpacks the skill read-only: the log goes to the fallback folder instead of failing."""
+        skill = os.path.join(self.tmp.name, "skill")
+        os.makedirs(skill)
+        with open(os.path.join(skill, "brand-sources.json"), "w") as f:
+            json.dump({"sources_dir": self.src, "log_file": "logs/requests.jsonl", "files": {}}, f)
+        os.chmod(skill, 0o555)
+        fallback = os.path.join(self.tmp.name, "fallback")
+        env = {k: v for k, v in os.environ.items() if k != "NEWMONT_BRAND_LOG"}
+        env["NEWMONT_BRAND_CONFIG"] = os.path.join(skill, "brand-sources.json")
+        try:
+            with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(brand_log, "FALLBACK_DIR", fallback):
+                self.assertEqual(brand_log.log_path(), os.path.join(fallback, "requests.jsonl"))
+                brand_log.log_request(request="read-only")
+        finally:
+            os.chmod(skill, 0o755)
+        with open(os.path.join(fallback, "requests.jsonl")) as f:
+            self.assertEqual(json.loads(f.readline())["request"], "read-only")
+        self.assertFalse(os.path.exists(os.path.join(skill, "logs")))
+
     def test_sources_error_when_dir_empty(self):
         brand_log.log_request(request="x" * 500, activated=True, activation_path="direct: deck",
                               template="executive_summary", routing_reason="r", layouts_used=["Three Column"])

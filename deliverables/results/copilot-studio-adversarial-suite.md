@@ -174,3 +174,12 @@ Published on 2 December at 7:48 PM, after the draft with the patterns, the plann
 - **Published** 2 December, about 8:50 PM ("Your agent published successfully").
 - **Live test in Microsoft 365 Copilot** (copilot.cloud.microsoft → Agents → Newmont Brand Agent): the generic brief got five questions, the outline and the storyboard; "just go" built and attached `regional-communication-plan.pptx` (9 slides, placeholders, one MEDIUM: sparse story slide by design). About 18 minutes to the questions, much slower than Preview.
 - **Open.** One progress line leaked ("Set NEWMONT_BRAND_LOG to a writable path"): the request log defaults to the read-only skill folder.
+
+## 2 December, night: request-log fix, flaky unpacking, republish
+
+- **Log fix.** `brand_log.log_path()` falls back to `/tmp/newmont-work/logs/` (then the system temp) when the configured folder is read-only, as Copilot's skill folder now is. Test added; 98 tests pass.
+- **Unpacking is flaky per upload.** The first upload of the fixed zip came back as the 146-byte stub again; the identical zip uploaded once more unpacked fully. Added `tools/copilot-studio/check_unpack.py` (case `evals/sandbox-unpack-check`): run it after every upload and publish only on exit 0.
+- **Draft.** The just-go regional brief built a 9-slide deck with no log message.
+- **Published** 2 December, 9:46 PM, after `check_unpack.py` returned "unpacked".
+- **Live test in Microsoft 365 Copilot**, regional comms just-go brief: "Used skill: newmont-brand", 9-slide Executive Summary deck attached, every brand check passed, one MEDIUM (sparse story slide, by design), no log message.
+- **Open.** The reply ended "Files are in /app/created:" above the file card: a sandbox path the reply rules say never to name.

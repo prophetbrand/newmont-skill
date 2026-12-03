@@ -109,7 +109,7 @@ class PackageTest(unittest.TestCase):
         for gone in ("## How a request flows", "Not in this package", "Example. \"put together",
                      "pip install", "**Setup check**"):
             self.assertNotIn(gone, skill)
-        self.assertIn("sys.path.insert(0, 'scripts')  # this skill's scripts/", skill)
+        self.assertIn("sys.path.insert(0, '/app/skills/newmont-brand/scripts')  # this skill's scripts/", skill)
         self.assertIn("d.save('/tmp/newmont-work/tailings-strategy.pptx')", skill)
         self.assertIn("**One save per deck.**", skill)
         self.assertIn("| `Two Column Comparison`", moved)

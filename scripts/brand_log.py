@@ -7,14 +7,33 @@ Fields: ts, request (first 300 chars), activated, activation_path (e.g. "direct:
 "indirect: put into slides", "explicit other product: Word", "not activated: non-PowerPoint request"), template,
 routing_reason, clarifying_question_asked, defaulted, sources (role -> version) or sources_error, output, layouts_used, notes.
 A rebuild (same request and same non-empty output as the last line) replaces that line instead of appending."""
-import argparse, datetime, json, os, sys
+import argparse, datetime, json, os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brand_sources
 
 
+FALLBACK_DIR = "/tmp/newmont-work/logs"  # outside the folder Copilot exports to the person
+
+
+def _writable(path):
+    """True when the file's folder exists and is writable, or could be created under a writable ancestor."""
+    d = os.path.dirname(os.path.abspath(path))
+    while not os.path.exists(d):
+        d = os.path.dirname(d)
+    return os.access(d, os.W_OK)
+
+
 def log_path():
-    """The configured log file; an unreadable config raises SourceError (no silent default path)."""
-    return brand_sources.load_config()["log_file"]
+    """The configured log file; an unreadable config raises SourceError (no silent default path). When the configured
+    folder is read-only (Copilot unpacks the skill read-only) the log goes to FALLBACK_DIR, else the system temp."""
+    path = brand_sources.load_config()["log_file"]
+    if _writable(path) or os.environ.get("NEWMONT_BRAND_LOG"):
+        return path
+    for d in (FALLBACK_DIR, os.path.join(tempfile.gettempdir(), "newmont-logs")):
+        candidate = os.path.join(d, os.path.basename(path))
+        if _writable(candidate):
+            return candidate
+    return path
 
 
 def log_request(request="", activated=False, activation_path="", template=None, routing_reason="",

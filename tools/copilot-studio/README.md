@@ -23,3 +23,12 @@ python3 runner.py routing-qbr-detailed-view dv run-1 [record.mp4]   # case name,
 ```
 
 `runner.py` reads `evals/<case>/prompt.md`, attaches the files its "Input files:" line names, starts a new Preview chat, sends the prompt, waits until the reply is stable, downloads every attachment and writes `prompt.txt`, `transcript.txt`, `snap.txt`, `run.json` and screenshots under `$CS_SUITE_DIR/<case>/<run>/` (default `suite/` beside this file). Set the agent ids in `AGENTS` at the top. `AGENTS` also has `all` (Newmont Brand Agent, the combined package); `python3 runner.py <case> all run-1` runs a case on it. The 18 November 2026 suite results are in `docs/copilot/copilot-studio/RESULTS-2026-11-18-suite.md`.
+
+## Updating and publishing the agent
+
+```bash
+python3 update_draft.py ../../deliverables/copilot-studio/instructions.txt ../../dist/newmont-brand-copilot-studio.zip   # writes Instructions, swaps the skill
+python3 check_unpack.py all     # exit 0 only when Copilot unpacked the skill (templates and scripts present)
+```
+
+Copilot's sandbox (since 2 December 2026) unpacks the skill read-only at `/app/skills/newmont-brand`, runs code in `/app/workspace` and has no `/mnt/data`. Some uploads are stored but never unpacked: the agent then sees a 146-byte `SKILL.md` stub (name, description, a `bic:bundle` marker) and reports the brand kit missing. Uploading the same zip again usually unpacks. So run `check_unpack.py` after every upload and publish only on exit 0. After publishing, test the agent at https://copilot.cloud.microsoft/ → Agents → Newmont Brand Agent before calling the work done.
