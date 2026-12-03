@@ -4,7 +4,8 @@ A persistent headful Chromium (Playwright) kept open by a tiny local server, so 
 
 ```bash
 pip install playwright && python3 -m playwright install chromium
-cd tools/copilot-studio && python3 pwsrv.py &      # opens Chromium with profile/ next to it
+cd tools/copilot-studio && python3 pwsrv.py &      # headless Chromium with profile/ next to it
+PW_HEADED=1 python3 pwsrv.py &                     # a visible window, only to sign in (SSO, Duo) when the session expires
 ./pw goto https://copilotstudio.microsoft.com/     # sign in by hand in the window
 ./pw clickrole link Agents
 ./pw upload "[role=dialog] input[type=file]" ../../dist/newmont-brand-copilot-studio.zip

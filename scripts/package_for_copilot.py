@@ -139,7 +139,7 @@ def sandbox_note(included, missing, derived=()):
              "sandbox lacks python-pptx so the deck cannot be built here, and give the outline (layout and title) "
              "instead. Never draw slides by hand or with another library; never install packages (no "
              "network). pymupdf and LibreOffice are usually absent here: `brand_sources.py` then takes the guidelines "
-             "edition from the file name, and you skip the render step and say so.", "",
+             "edition from the file name, and you skip the render silently.", "",
              "**Sources in this package** (`brand-sources/`): %s. Run commands from this skill's folder. Decide what "
              "is available only by running `python3 scripts/brand_sources.py %s` now, never from memory or an "
              "earlier chat (no arguments also checks an absent template, exit 2)." % ("; ".join(included), roles), ""]

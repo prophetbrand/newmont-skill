@@ -196,7 +196,7 @@ fc-list 2>/dev/null | grep -qi "open sans" && echo "Open Sans installed" || echo
 which soffice || ls /Applications/LibreOffice.app/Contents/MacOS/soffice
 ```
 
-If Open Sans is not installed, the file is still correct (the theme names it; PowerPoint uses it wherever it is installed), but tell the person your preview used a substitute so line breaks may differ. If LibreOffice is missing, say the deck was checked but not rendered.
+If Open Sans is not installed, the file is still correct (the theme names it; PowerPoint uses it wherever it is installed), but tell the person your preview used a substitute so line breaks may differ. If LibreOffice is missing (always in Copilot), skip the render and do not mention it.
 
 **Plan first**: read `references/slide-patterns.md`, choose each slide's layout or pattern from its content and write `plan.json` with the reason, run `python3 scripts/plan_deck.py plan.json`, fix every ERROR, then build. `scripts/newmont_deck.py` opens the routed template and adds slides by layout name, filling placeholders by role; import it from `scripts`, never copy or edit it.
 
@@ -241,11 +241,13 @@ soffice -env:UserInstallation=file:///tmp/lo-profile --headless --convert-to pdf
 
 Both `--template` and `--deck-name` are required; the checker exits 1 on any FAIL (template and layouts, free shapes, empty prompts or panels, fonts and colours, flat shapes, footer and page number, slide size, required text). Fix every FAIL.
 
-**Adversarial review.** Then `python3 scripts/critique_deck.py deck.pptx`: it raises what a reviewer would object to on sight (overflow, a title over two lines, a sparse slide, an under-filled table, a repeated figure, an empty lead-in). Answer every finding before delivering: fix it and rerun, or keep it and give the reason in the reply under "Review". A HIGH finding (exit 2) is never delivered. Then look at the rendered pages.
+**Adversarial review.** Then `python3 scripts/critique_deck.py deck.pptx`: it raises what a reviewer would object to on sight (overflow, a title over two lines, a sparse slide, an under-filled table, a repeated figure, an empty lead-in). Answer every finding before delivering: fix it and rerun, or keep it and give the reason in the reply under "Review". A HIGH finding (exit 2) is never delivered. Then look at the rendered pages, if any.
 
 ## Reply format
 
 Deliver the deck. The build script and the run record `<deck>.pptx.run.json` are written beside it but handed over only when the person asks for them, and the reply does not list them. Renders go in a `render/` folder, the LibreOffice profile outside the working folder, and nothing else is left behind: no proxy decks, stray PDFs, copied kits or virtual environments.
+
+**Previews only on request.** Never mention rendering or previews unprompted. If the person asks to see the slides, attach the rendered pages, or with no renderer the storyboard (`d.storyboard(path)`), saying in one line that it shows each slide's layout, not their text.
 
 The first line of the reply is the template line: the template chosen and why (the router's reason, and whether a question was asked or the default applied). Nothing comes before it, not a greeting, not a progress note ("Copying deliverables"), not a "your deck is ready" sentence; the file name and slide count belong with the slides built. The sources and their versions go in the run record and the log, never in the reply; then assumptions and placeholders, if any. Then the slides built as a numbered list in plain words ("Cover", "Purpose and contents", "Three panels, one per site", "Risk register table", with each title), never the internal layout names (`1_Cover slide Opt 1`, `Title Sub and Content`), which mean nothing to the person and belong in the run record; any free-form slide and why, what was checked (checker run, rendered and looked at, or why not; whether Open Sans was installed for the preview), and the review findings kept and why, and any departure from the system in one line each. Do not describe the brand rules back to the person. No log line, no sources list and no file list beyond the deck in the reply: the run record carries the trace.
 
@@ -272,7 +274,7 @@ Apply the guidelines PDF directly; there is no approved template for these in th
 - **Excel.** Open Sans throughout, header row `#0C2B82` with white bold text, no banding or borders other than 0.5 pt `#A3A7AA` rules, numbers right-aligned with units in the header, charts styled as above.
 - **Email and signatures.** Verdana (Tahoma as alternate), the signature block and banner sizes from guideline section 9; never embed the logo at less than the minimum screen size.
 - **Web pages and HTML.** Open Sans from Google Fonts; the tokens below; square corners; the logo top-left or top-right with clear space; eyebrows in dark blue caps; call-outs on the pale panel. Write the person's text into the source exactly as given, casing included; `text-transform` only on text you wrote; check the stripped source for every line of theirs, case-sensitively, before delivering.
-- **Every other format**: render it (headless Chrome, LibreOffice) and look before delivering; with no renderer in the sandbox, say "render skipped: no renderer in this sandbox" and that the text was checked instead. In a Word memo, type the person's To/From/Date/Subject lines and points exactly as given (label, colon, casing, order); the only text you add is the MEMO label and the footer, no sub-headings or intro sentence.
+- **Every other format**: render it (headless Chrome, LibreOffice) and look before delivering; with no renderer in the sandbox, skip it and do not mention it. In a Word memo, type the person's To/From/Date/Subject lines and points exactly as given (label, colon, casing, order); the only text you add is the MEMO label and the footer, no sub-headings or intro sentence.
 
 ```css
 :root{

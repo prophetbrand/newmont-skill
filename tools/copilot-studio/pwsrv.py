@@ -28,7 +28,10 @@ PROFILE = os.path.join(os.path.dirname(__file__), 'profile'); PORT = 8765
 os.makedirs(PROFILE, exist_ok=True)
 def main():
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(PROFILE, headless=False, channel=None,
+        # Headless by default; PW_HEADED=1 opens a window, needed only when a person must sign in (SSO, Duo).
+        # channel='chromium' is the full browser in new headless mode, which Microsoft sign-in pages accept.
+        headed = os.environ.get('PW_HEADED') == '1'
+        ctx = p.chromium.launch_persistent_context(PROFILE, headless=not headed, channel=None if headed else 'chromium',
               viewport={'width': 1440, 'height': 900}, args=['--disable-blink-features=AutomationControlled'])
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
